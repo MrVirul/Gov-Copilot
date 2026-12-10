@@ -391,7 +391,6 @@ export default function StepUpload({
               >
                 {copy.heroTitle}
               </h1>
-              <div aria-hidden="true" className="h-[3px] w-12 bg-[#FF6B35]" />
               <p
                 className={`text-white/95 max-w-2xl ${
                   isIndic
@@ -653,11 +652,11 @@ export default function StepUpload({
               id="presets-grid"
               className="bg-white border border-[#dcdcdc] rounded-[3px] overflow-hidden"
             >
-              <div className="bg-[#efefef] border-b border-[#dcdcdc] px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <div className="bg-[#efefef] border-b border-[#dcdcdc] border-l-4 border-l-[#FF6B35] px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <h2 className="font-display text-[17px] sm:text-[19px] font-bold uppercase tracking-wide text-[#015989]">
                   {copy.presetsHeading}
                 </h2>
-                <span className="text-xs font-semibold text-[#464646]">
+                <span className="text-xs font-bold uppercase tracking-wide text-[#FF6B35]">
                   {local.presetsSection}
                 </span>
               </div>
@@ -700,10 +699,10 @@ export default function StepUpload({
                         </span>
 
                         <span
-                          className={`font-mono text-[11px] font-semibold px-2 py-0.5 rounded-[3px] border transition-colors ${
+                          className={`font-mono text-[11px] font-bold tracking-wide transition-colors ${
                             isActive
-                              ? 'bg-[#033f61] text-[#7accfc] border-[#7accfc]/40'
-                              : 'bg-[#efefef] text-[#015989] border-[#dcdcdc] group-hover:bg-[#033f61] group-hover:text-[#7accfc] group-hover:border-[#7accfc]/40'
+                              ? 'text-[#FF6B35]'
+                              : 'text-[#c94718] group-hover:text-[#FF6B35]'
                           }`}
                         >
                           {preset.code}
@@ -754,11 +753,14 @@ export default function StepUpload({
                           rel="noopener noreferrer"
                           className={`inline-flex items-center justify-center gap-1.5 text-xs font-semibold underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7accfc] rounded-[2px] ${
                             isActive
-                              ? 'text-white hover:text-[#7accfc]'
-                              : 'text-[#015989] group-hover:text-white hover:text-[#7accfc]'
+                              ? 'text-white hover:text-[#FF6B35]'
+                              : 'text-[#015989] group-hover:text-white hover:text-[#FF6B35]'
                           }`}
                         >
-                          <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                          <FileText
+                            className="w-3.5 h-3.5 text-[#FF6B35] shrink-0"
+                            aria-hidden="true"
+                          />
                           <span>
                             {preset.officialResourceType === 'form'
                               ? copy.officialFormDownload

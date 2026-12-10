@@ -8,6 +8,7 @@ import StepUpload from './StepUpload';
 import StepBreakdown from './StepBreakdown';
 import StepVerification, { computeReadinessScore } from './StepVerification';
 import ProgressRail from './ProgressRail';
+import GovHeroSlider from './GovHeroSlider';
 import MobileActionBar from './MobileActionBar';
 import ChecklistPrintModal from './ChecklistPrintModal';
 import HelperDrawer from './HelperDrawer';
@@ -543,8 +544,11 @@ export default function GovCopilotApp() {
         onGoStep3={() => step3Ref.current?.scrollIntoView({ behavior: 'smooth' })}
       />
 
+      {/* Rectangular Sri Lanka Government Image Slider */}
+      <GovHeroSlider language={language} />
+
       {/* Main Content Area */}
-      <main id="main-content" tabIndex={-1} className="focus:outline-none no-print flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10 pb-28 md:pb-10">
+      <main id="main-content" tabIndex={-1} className="focus:outline-none no-print flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-10 pb-28 md:pb-10">
         {!analysis ? (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
