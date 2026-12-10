@@ -299,7 +299,7 @@ export default function StepVerification({
             <button
               type="button"
               onClick={onOpenChecklistModal}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-12 px-6 text-sm font-semibold text-white bg-accent hover:bg-accent-strong active:scale-[0.98] rounded-full shadow-elevated transition whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-12 px-6 text-sm font-bold text-[#071A33] bg-amber-400 hover:bg-amber-300 active:scale-[0.98] rounded-full shadow-[0_2px_12px_rgb(245_158_11/0.35)] transition whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
               <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{copy.printChecklistBtn}</span>
