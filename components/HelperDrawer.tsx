@@ -69,11 +69,6 @@ const DEFAULT_SUGGESTIONS: Record<LanguageCode, string[]> = {
     'முகவரி சான்றுக்கு எந்த ஆவணங்கள் ஏற்றுக்கொள்ளப்படும்?',
     'அசல் ஆவணங்களுடன் நகல்களும் கொண்டு செல்ல வேண்டுமா?',
   ],
-  singlish: [
-    'Mekata Grama Niladhari sign eka oneda?',
-    'Address proof walata utility bill ekak athi da?',
-    'Original ekath ekka photocopy aran yanna oneda?',
-  ],
 };
 
 export default function HelperDrawer({
@@ -461,7 +456,7 @@ export default function HelperDrawer({
               </div>
               {isListening && (
                 <p className="text-xs text-rose-600 font-medium">
-                  Microphone active — speak clearly in English, Sinhala, Tamil, or Singlish.
+                  Microphone active — speak clearly in English, Sinhala, or Tamil.
                 </p>
               )}
             </form>

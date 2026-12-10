@@ -4,11 +4,11 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'RajaSeva — Sri Lankan GovForm Copilot',
   description:
-    'Decode Sri Lankan government forms, verify supporting documents before visiting a government office, and generate an office-ready checklist in English, Sinhala, Tamil, or Singlish.',
+    'Decode Sri Lankan government forms, verify supporting documents before visiting a government office, and generate an office-ready checklist in English, Sinhala, or Tamil.',
   openGraph: {
     title: 'RajaSeva — Sri Lankan GovForm Copilot',
     description:
-      'Decode Sri Lankan government forms, verify supporting documents, and generate an office-ready checklist in English, Sinhala, Tamil, or Singlish.',
+      'Decode Sri Lankan government forms, verify supporting documents, and generate an office-ready checklist in English, Sinhala, or Tamil.',
     type: 'website',
   },
   twitter: {
