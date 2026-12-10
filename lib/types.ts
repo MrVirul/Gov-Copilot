@@ -27,10 +27,38 @@ export type DocumentVerificationStatus =
   | 'NEEDS_ATTENTION'
   | 'WRONG_DOCUMENT';
 
+export interface ObservedEntities {
+  observedName?: string | null;
+  observedAddress?: string | null;
+  observedDate?: string | null;
+}
+
+export type ConsistencyField = 'NAME' | 'ADDRESS' | 'DATE';
+
+export type ConsistencySeverity = 'HIGH' | 'MEDIUM';
+
+export interface ConsistencyWarning {
+  field: ConsistencyField;
+  severity: ConsistencySeverity;
+  conflictingDocName: string;
+  currentValue: string;
+  previousValue: string;
+  explanation: string;
+}
+
+export interface PreviousVerifiedDoc {
+  docName: string;
+  observedName?: string | null;
+  observedAddress?: string | null;
+  observedDate?: string | null;
+}
+
 export interface DocumentVerificationResult {
   matchedRequirementId: string;
   status: DocumentVerificationStatus;
   feedback: string;
+  observedEntities: ObservedEntities;
+  consistencyWarnings: ConsistencyWarning[];
   fileName?: string;
   previewUrl?: string;
   verifiedAt?: string;

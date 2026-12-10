@@ -11,6 +11,8 @@ import {
   RefreshCw,
   Loader2,
   Printer,
+  ShieldAlert,
+  ShieldCheck,
   Trash2,
   Upload,
   X,
@@ -25,6 +27,7 @@ import {
   type EncodedFile,
 } from '@/lib/sample-docs';
 import type {
+  ConsistencyWarning,
   DocumentVerificationResult,
   FormAnalysis,
   LanguageCode,
@@ -115,6 +118,44 @@ export default function StepVerification({
     () => computeReadinessScore(analysis, verifications),
     [analysis, verifications]
   );
+
+  const consistencyItems = useMemo(() => {
+    const items: {
+      docId: string;
+      docName: string;
+      warning: ConsistencyWarning;
+    }[] = [];
+
+    for (const doc of analysis.requiredDocuments) {
+      const result = verifications[doc.id];
+      if (!result?.consistencyWarnings?.length) continue;
+      for (const warning of result.consistencyWarnings) {
+        items.push({
+          docId: doc.id,
+          docName: doc.docName,
+          warning,
+        });
+      }
+    }
+
+    return items;
+  }, [analysis.requiredDocuments, verifications]);
+
+  const hasHighConsistencyRisk = consistencyItems.some(
+    (item) => item.warning.severity === 'HIGH'
+  );
+
+  const getFieldLabel = (field: ConsistencyWarning['field']) => {
+    if (field === 'NAME') return copy.consistencyFieldName;
+    if (field === 'ADDRESS') return copy.consistencyFieldAddress;
+    return copy.consistencyFieldDate;
+  };
+
+  const getFieldTip = (field: ConsistencyWarning['field']) => {
+    if (field === 'NAME') return copy.consistencyTipName;
+    if (field === 'ADDRESS') return copy.consistencyTipAddress;
+    return copy.consistencyTipDate;
+  };
 
 
   const readinessTier =
@@ -414,6 +455,120 @@ export default function StepVerification({
           </div>
         )}
       </div>
+
+      {/* Cross-Document Consistency Alert / Consistent Badge */}
+      {consistencyItems.length > 0 ? (
+        <div
+          role="alert"
+          className={`rounded-2xl border p-5 sm:p-6 shadow-card space-y-4 ${
+            hasHighConsistencyRisk
+              ? 'border-rose-200 bg-rose-50/80'
+              : 'border-amber-200 bg-amber-50/80'
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <div
+              className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                hasHighConsistencyRisk
+                  ? 'bg-rose-100 text-status-wrong'
+                  : 'bg-amber-100 text-status-attention'
+              }`}
+            >
+              <ShieldAlert className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h3
+                className={`text-base font-bold tracking-tight ${
+                  hasHighConsistencyRisk ? 'text-rose-950' : 'text-amber-950'
+                }`}
+              >
+                {copy.consistencyAlertTitle}
+              </h3>
+              <p
+                className={`text-xs font-medium mt-0.5 ${
+                  hasHighConsistencyRisk ? 'text-rose-800' : 'text-amber-800'
+                }`}
+              >
+                {fmt(copy.consistencyAlertCount, {
+                  count: consistencyItems.length,
+                })}
+              </p>
+            </div>
+          </div>
+
+          <ul className="space-y-3">
+            {consistencyItems.map(({ docId, docName, warning }, idx) => {
+              const isHigh = warning.severity === 'HIGH';
+              return (
+                <li
+                  key={`${docId}-${warning.field}-${idx}`}
+                  className="rounded-xl bg-surface/95 ring-1 ring-border-subtle p-4 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="px-2.5 py-0.5 rounded-full font-semibold bg-surface-sunken text-brand ring-1 ring-border-subtle">
+                      {getFieldLabel(warning.field)}
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full font-semibold ring-1 ${
+                        isHigh
+                          ? 'bg-rose-50 text-status-wrong ring-rose-200'
+                          : 'bg-amber-50 text-status-attention ring-amber-200'
+                      }`}
+                    >
+                      {isHigh
+                        ? copy.consistencySeverityHigh
+                        : copy.consistencySeverityMedium}
+                    </span>
+                  </div>
+
+                  {/* Side-by-side comparison pill */}
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-sunken ring-1 ring-border-subtle text-ink max-w-full">
+                      <span className="font-semibold text-brand shrink-0">
+                        {warning.conflictingDocName}:
+                      </span>
+                      <span className="truncate">
+                        &ldquo;{warning.previousValue}&rdquo;
+                      </span>
+                    </span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
+                      vs
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ring-1 max-w-full ${
+                        isHigh
+                          ? 'bg-rose-50 ring-rose-200 text-rose-950'
+                          : 'bg-amber-50 ring-amber-200 text-amber-950'
+                      }`}
+                    >
+                      <span className="font-semibold shrink-0">{docName}:</span>
+                      <span className="truncate">
+                        &ldquo;{warning.currentValue}&rdquo;
+                      </span>
+                    </span>
+                  </div>
+
+                  <p className="text-sm text-ink leading-relaxed">
+                    {warning.explanation}
+                  </p>
+                  <p className="text-xs font-medium text-ink-muted leading-relaxed">
+                    {getFieldTip(warning.field)}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : (
+        metrics.verifiedTotal >= 2 && (
+          <div className="flex items-center">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-status-verified ring-1 ring-emerald-200">
+              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{copy.consistencyConsistentBadge}</span>
+            </span>
+          </div>
+        )
+      )}
 
       {/* Checklist */}
       <ul className="space-y-3">

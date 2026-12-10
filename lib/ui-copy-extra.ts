@@ -106,6 +106,17 @@ export interface ExtraCopy {
   readyForCounter: string;
   counterReviewRequired: string;
   counterQrDescription: string;
+  consistencyAlertTitle: string;
+  consistencyAlertCount: string;
+  consistencyConsistentBadge: string;
+  consistencyFieldName: string;
+  consistencyFieldAddress: string;
+  consistencyFieldDate: string;
+  consistencySeverityHigh: string;
+  consistencySeverityMedium: string;
+  consistencyTipName: string;
+  consistencyTipAddress: string;
+  consistencyTipDate: string;
 }
 
 export function fmt(template: string, vars: Record<string, string | number>): string {
@@ -220,6 +231,20 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
     readyForCounter: 'Ready for counter',
     counterReviewRequired: 'Review required',
     counterQrDescription: 'QR contains checklist totals only; no personal information.',
+    consistencyAlertTitle: 'Cross-Document Consistency Alert',
+    consistencyAlertCount: '{count} mismatch(es) detected across your documents',
+    consistencyConsistentBadge: 'Cross-Document Check: Consistent',
+    consistencyFieldName: 'Name',
+    consistencyFieldAddress: 'Address',
+    consistencyFieldDate: 'Date',
+    consistencySeverityHigh: 'High Risk',
+    consistencySeverityMedium: 'Note',
+    consistencyTipName:
+      'Tip: Bring a sworn affidavit or certified extract if initials or name spellings differ across documents.',
+    consistencyTipAddress:
+      'Tip: Bring a Grama Niladhari residence letter or recent utility bill to avoid counter rejection.',
+    consistencyTipDate:
+      'Tip: Bring a recent utility bill (under 3–6 months old) or official certificate confirming the correct date.',
   },
   si: {
     closeLabel: 'වසන්න',
@@ -325,6 +350,20 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
     readyForCounter: 'කවුන්ටරයට සූදානම්',
     counterReviewRequired: 'තවදුරටත් පරීක්ෂා කළ යුතුයි',
     counterQrDescription: 'QR කේතයේ ඇත්තේ ලැයිස්තු එකතුව පමණි; පුද්ගලික තොරතුරු නැත.',
+    consistencyAlertTitle: 'ලියකියවිලි අතර නොගැළපීම් දැනුම්දීම',
+    consistencyAlertCount: 'ඔබගේ ලියකියවිලි අතර නොගැළපීම් {count}ක් හඳුනාගැනුණි',
+    consistencyConsistentBadge: 'ලියකියවිලි ගැළපීම් පරීක්ෂාව: සමගාමීයි',
+    consistencyFieldName: 'නම',
+    consistencyFieldAddress: 'ලිපිනය',
+    consistencyFieldDate: 'දිනය',
+    consistencySeverityHigh: 'ඉහළ අවදානම',
+    consistencySeverityMedium: 'සටහන',
+    consistencyTipName:
+      'උපදෙස: මුලකුරු හෝ නමේ අක්ෂර වෙනස් නම් දිවුරුම් ප්‍රකාශයක් (Affidavit) රැගෙන යන්න.',
+    consistencyTipAddress:
+      'උපදෙස: කවුන්ටරයෙන් ප්‍රතික්ෂේප වීම වළක්වා ගැනීමට ග්‍රාම නිලධාරී පදිංචි සහතිකයක් හෝ දිවුරුම් ප්‍රකාශයක් රැගෙන යන්න.',
+    consistencyTipDate:
+      'උපදෙස: නිවැරදි දිනය තහවුරු කරන සහතිකයක් හෝ මාස 3–6ක් ඇතුළත නිකුත් කළ නව බිල්පතක් රැගෙන යන්න.',
   },
   ta: {
     closeLabel: 'மூடு',
@@ -430,5 +469,19 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
     readyForCounter: 'கவுண்டருக்குத் தயார்',
     counterReviewRequired: 'மீண்டும் சரிபார்க்கவும்',
     counterQrDescription: 'QR-இல் பட்டியல் எண்ணிக்கைகள் மட்டுமே உள்ளன; தனிப்பட்ட தகவல் இல்லை.',
+    consistencyAlertTitle: 'ஆவணங்களுக்கு இடையிலான பொருந்தாமை எச்சரிக்கை',
+    consistencyAlertCount: 'உங்கள் ஆவணங்களில் {count} பொருந்தாமை(கள்) கண்டறியப்பட்டன',
+    consistencyConsistentBadge: 'ஆவண ஒற்றுமை சரிபார்ப்பு: பொருந்துகிறது',
+    consistencyFieldName: 'பெயர்',
+    consistencyFieldAddress: 'முகவரி',
+    consistencyFieldDate: 'திகதி',
+    consistencySeverityHigh: 'அதிக ஆபத்து',
+    consistencySeverityMedium: 'குறிப்பு',
+    consistencyTipName:
+      'குறிப்பு: பெயர் அல்லது முதலெழுத்துகள் மாறுபட்டால் சத்தியக்கடதாசி (Affidavit) எடுத்துச் செல்லவும்.',
+    consistencyTipAddress:
+      'குறிப்பு: கவுண்டர் நிராகரிப்பைத் தவிர்க்க கிராம சேவகர் வசிப்பிடக் கடிதம் அல்லது சத்தியக்கடதாசி எடுத்துச் செல்லவும்.',
+    consistencyTipDate:
+      'குறிப்பு: சரியான திகதியை உறுதிப்படுத்தும் சான்றிதழ் அல்லது கடந்த 3–6 மாதங்களுக்குள் வழங்கப்பட்ட புதிய பில்லை எடுத்துச் செல்லவும்.',
   },
 };
