@@ -19,6 +19,11 @@ export const GEMINI_MODEL = 'gemini-4-hydrogen';
 export const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 
 const PLACEHOLDER_KEY = 'MY_GEMINI_API_KEY';
+const KEY_COOLDOWN_MS = 60_000; // 60s cooldown matches Gemini's 1-minute RPM window
+
+const clientPool = new Map<string, GoogleGenAI>();
+const cooldownByKeyAndModel = new Map<string, number>();
+let roundRobinCursor = 0;
 
 function parseEnvValue(rawValue: string): string {
   const trimmed = rawValue.trim();
@@ -31,10 +36,23 @@ function parseEnvValue(rawValue: string): string {
   return trimmed.replace(/\s+#.*$/, '').trim();
 }
 
-function readGeminiApiKeyFromRootEnv(): string | undefined {
+function addCandidateKeys(raw: string | undefined, sink: Set<string>): void {
+  if (!raw) return;
+  for (const part of raw.split(',')) {
+    const cleaned = parseEnvValue(part);
+    if (cleaned && cleaned !== PLACEHOLDER_KEY && !cleaned.startsWith('MY_GEMINI_')) {
+      sink.add(cleaned);
+    }
+  }
+}
+
+function readGeminiApiKeysFromEnvFiles(): string[] {
+  const keys = new Set<string>();
   const candidatePaths = [
+    path.resolve(process.cwd(), '.env.local'),
     path.resolve(process.cwd(), '.env'),
     // Fallback when running from Next.js standalone output (.next/standalone)
+    path.resolve(process.cwd(), '..', '..', '.env.local'),
     path.resolve(process.cwd(), '..', '..', '.env'),
   ];
 
@@ -50,12 +68,12 @@ function readGeminiApiKeyFromRootEnv(): string | undefined {
         if (!line || line.startsWith('#')) {
           continue;
         }
-        const match = /^(?:export\s+)?GEMINI_API_KEY\s*=\s*(.*)$/.exec(line);
+        const match =
+          /^(?:export\s+)?(GEMINI_API_KEYS|GEMINI_API_KEY(?:_\d+)?)\s*=\s*(.*)$/.exec(
+            line
+          );
         if (match) {
-          const parsed = parseEnvValue(match[1]);
-          if (parsed && parsed !== PLACEHOLDER_KEY) {
-            return parsed;
-          }
+          addCandidateKeys(parseEnvValue(match[2]), keys);
         }
       }
     } catch {
@@ -63,40 +81,62 @@ function readGeminiApiKeyFromRootEnv(): string | undefined {
     }
   }
 
-  return undefined;
+  return Array.from(keys);
 }
 
-export function getGeminiApiKey(): string {
-  let apiKey = process.env.GEMINI_API_KEY?.trim();
+export function getGeminiApiKeys(): string[] {
+  const keys = new Set<string>();
 
-  if (!apiKey || apiKey === PLACEHOLDER_KEY) {
-    const rootEnvKey = readGeminiApiKeyFromRootEnv();
-    if (rootEnvKey) {
-      process.env.GEMINI_API_KEY = rootEnvKey;
-      apiKey = rootEnvKey;
+  addCandidateKeys(process.env.GEMINI_API_KEYS, keys);
+  addCandidateKeys(process.env.GEMINI_API_KEY, keys);
+
+  // Also collect numbered env vars (GEMINI_API_KEY_1 .. GEMINI_API_KEY_10)
+  for (const [envName, envVal] of Object.entries(process.env)) {
+    if (/^GEMINI_API_KEY_\d+$/.test(envName)) {
+      addCandidateKeys(envVal, keys);
     }
   }
 
-  if (!apiKey || apiKey === PLACEHOLDER_KEY) {
+  // Merge any keys defined in root .env / .env.local (supports hot-editing .env locally)
+  for (const fileKey of readGeminiApiKeysFromEnvFiles()) {
+    keys.add(fileKey);
+  }
+
+  const list = Array.from(keys);
+  if (list.length === 0) {
     throw new GeminiConfigError(
-      'Gemini API key is not configured on the server. Please set GEMINI_API_KEY in the root .env file.'
+      'Gemini API key is not configured on the server. Please set GEMINI_API_KEY (or GEMINI_API_KEY_2..4) in the root .env file.'
     );
   }
 
-  return apiKey;
+  return list;
+}
+
+export function getGeminiApiKey(): string {
+  return getGeminiApiKeys()[0];
+}
+
+function getOrCreateClient(apiKey: string): GoogleGenAI {
+  let client = clientPool.get(apiKey);
+  if (!client) {
+    client = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+    clientPool.set(apiKey, client);
+  }
+  return client;
 }
 
 export function getGeminiClient(): GoogleGenAI {
-  const apiKey = getGeminiApiKey();
-
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
+  const keys = getGeminiApiKeys();
+  const idx = roundRobinCursor % keys.length;
+  roundRobinCursor = (roundRobinCursor + 1) % keys.length;
+  return getOrCreateClient(keys[idx]);
 }
 
 export class GeminiConfigError extends Error {
@@ -151,14 +191,52 @@ function stripThinkingConfig(
   return copy;
 }
 
+function getOrderedKeyIndices(totalKeys: number, model: string): number[] {
+  const now = Date.now();
+  const start = roundRobinCursor % totalKeys;
+  roundRobinCursor = (roundRobinCursor + 1) % totalKeys;
+
+  const healthy: number[] = [];
+  const cooling: number[] = [];
+
+  for (let offset = 0; offset < totalKeys; offset++) {
+    const idx = (start + offset) % totalKeys;
+    const until = cooldownByKeyAndModel.get(`${idx}:${model}`) ?? 0;
+    if (now >= until) {
+      healthy.push(idx);
+    } else {
+      cooling.push(idx);
+    }
+  }
+
+  // Try all healthy keys first; if every key is cooling, try the one closest to expiry
+  if (healthy.length > 0) {
+    return healthy;
+  }
+  cooling.sort(
+    (a, b) =>
+      (cooldownByKeyAndModel.get(`${a}:${model}`) ?? 0) -
+      (cooldownByKeyAndModel.get(`${b}:${model}`) ?? 0)
+  );
+  return cooling.slice(0, 1);
+}
+
 export async function generateContentResilient(
   ai: GoogleGenAI,
   params: Omit<GenerateContentParameters, 'model'>,
   options?: { preferFastModel?: boolean }
 ): Promise<GenerateContentResponse> {
-  const callModel = async (model: string): Promise<GenerateContentResponse> => {
+  const keys = getGeminiApiKeys();
+  const modelOrder = options?.preferFastModel
+    ? [GEMINI_FALLBACK_MODEL, GEMINI_MODEL]
+    : [GEMINI_MODEL, GEMINI_FALLBACK_MODEL];
+
+  const callWithClient = async (
+    client: GoogleGenAI,
+    model: string
+  ): Promise<GenerateContentResponse> => {
     const isPrimary = model === GEMINI_MODEL;
-    return await ai.models.generateContent({
+    return await client.models.generateContent({
       ...params,
       model,
       config: isPrimary
@@ -170,19 +248,17 @@ export async function generateContentResilient(
     });
   };
 
-  const modelOrder = options?.preferFastModel
-    ? [GEMINI_FALLBACK_MODEL, GEMINI_MODEL]
-    : [GEMINI_MODEL, GEMINI_FALLBACK_MODEL];
-
   let lastError: unknown;
 
-  for (let m = 0; m < modelOrder.length; m++) {
-    const model = modelOrder[m];
-    const maxAttempts = m === modelOrder.length - 1 ? 2 : 1;
+  for (const model of modelOrder) {
+    const candidateIndices = getOrderedKeyIndices(keys.length, model);
 
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    for (let i = 0; i < candidateIndices.length; i++) {
+      const keyIdx = candidateIndices[i];
+      const client = keys.length > 1 ? getOrCreateClient(keys[keyIdx]) : ai;
+
       try {
-        return await callModel(model);
+        return await callWithClient(client, model);
       } catch (error) {
         lastError = error;
         const rateLimited = isRateLimitError(error);
@@ -192,15 +268,20 @@ export async function generateContentResilient(
           throw error;
         }
 
-        // If rate-limited on first model, jump straight to fallback model without wasting RPM
-        if (rateLimited && m < modelOrder.length - 1) {
-          break;
+        if (rateLimited) {
+          cooldownByKeyAndModel.set(
+            `${keyIdx}:${model}`,
+            Date.now() + KEY_COOLDOWN_MS
+          );
+          console.warn(
+            `[gemini] Key #${keyIdx + 1} hit 429 on ${model}; rotating to next key/model.`
+          );
+          continue;
         }
 
-        // Brief backoff before retrying the fallback model
-        if (attempt < maxAttempts - 1) {
-          const delayMs = rateLimited ? 1500 : 650;
-          await new Promise((resolve) => setTimeout(resolve, delayMs));
+        // Transient 500/503: brief pause before trying next key/model
+        if (i < candidateIndices.length - 1) {
+          await new Promise((resolve) => setTimeout(resolve, 450));
         }
       }
     }
