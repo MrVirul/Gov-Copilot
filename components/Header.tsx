@@ -1,6 +1,6 @@
 'use client';
 
-import { Landmark, Loader2, MessageSquareText, Trash2 } from 'lucide-react';
+import { Landmark, MessageSquareText, Trash2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { LANGUAGE_OPTIONS, UI_COPY } from '@/lib/presets';
 import type { LanguageCode } from '@/lib/types';
@@ -10,7 +10,6 @@ interface HeaderProps {
   onLanguageChange: (lang: LanguageCode) => void;
   onOpenHelper: () => void;
   onWipeSessionData: () => void;
-  isTranslatingAnalysis: boolean;
 }
 
 function LanguageSwitcher({
@@ -63,7 +62,6 @@ export default function Header({
   onLanguageChange,
   onOpenHelper,
   onWipeSessionData,
-  isTranslatingAnalysis,
 }: HeaderProps) {
   const copy = UI_COPY[language];
 
@@ -84,12 +82,6 @@ export default function Header({
 
           {/* Desktop / tablet language switcher */}
           <div className="hidden md:flex items-center gap-2.5">
-            {isTranslatingAnalysis && (
-              <Loader2
-                className="w-4 h-4 animate-spin text-amber-400"
-                aria-label={copy.translatingLabel}
-              />
-            )}
             <LanguageSwitcher
               language={language}
               onLanguageChange={onLanguageChange}
@@ -140,12 +132,6 @@ export default function Header({
             label={copy.languageNavLabel}
             className="w-full"
           />
-          {isTranslatingAnalysis && (
-            <Loader2
-              className="w-4 h-4 animate-spin text-amber-400 shrink-0"
-              aria-label={copy.translatingLabel}
-            />
-          )}
         </div>
       </div>
     </header>
