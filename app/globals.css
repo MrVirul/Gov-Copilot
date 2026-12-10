@@ -12,23 +12,25 @@
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 
   /* Surfaces & ink */
-  --color-canvas: #faf9f6;
+  --color-canvas: #f7f6f2;
   --color-surface: #ffffff;
-  --color-surface-sunken: #f3f1ec;
-  --color-ink: #0f172a;
+  --color-surface-sunken: #f0eee8;
+  --color-ink: #0c1829;
   --color-ink-muted: #475569;
   --color-ink-subtle: #556274; /* ≥ 5:1 on white and on surface-sunken */
 
   /* Brand & accent */
-  --color-brand: #0b2545;
-  --color-brand-soft: #13315c;
+  --color-brand: #071a33;
+  --color-brand-soft: #102b4e;
+  --color-gold: #f59e0b;
+  --color-gold-bright: #fbbf24;
   --color-accent: #b45309; /* white text on accent ≥ 5:1 (WCAG AA) */
   --color-accent-strong: #92400e;
   --color-accent-soft: #fef3c7;
 
   /* Borders */
-  --color-border-subtle: #e7e5e0;
-  --color-border-strong: #cbd5e1;
+  --color-border-subtle: #e5e2da;
+  --color-border-strong: #cfc9bc;
 
   /* Semantic status */
   --color-status-verified: #0d7a5f;
@@ -36,8 +38,8 @@
   --color-status-wrong: #b91c1c;
 
   /* Elevation */
-  --shadow-card: 0 1px 2px rgb(11 37 69 / 0.05), 0 1px 3px rgb(11 37 69 / 0.06);
-  --shadow-elevated: 0 4px 6px -2px rgb(11 37 69 / 0.06), 0 12px 24px -6px rgb(11 37 69 / 0.14);
+  --shadow-card: 0 1px 2px rgb(7 26 51 / 0.04), 0 4px 12px -2px rgb(7 26 51 / 0.06);
+  --shadow-elevated: 0 8px 16px -4px rgb(7 26 51 / 0.08), 0 20px 40px -12px rgb(7 26 51 / 0.14);
 
   /* Radius */
   --radius-card: 0.875rem;
@@ -76,10 +78,19 @@
   }
 
   .glass-dark {
-    background: rgb(11 37 69 / 0.82);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
-    border: 1px solid rgb(255 255 255 / 0.1);
+    background: rgb(7 26 51 / 0.94);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid rgb(255 255 255 / 0.09);
+  }
+
+  /* Subtle architectural dot grid + warm civic ambient glow */
+  .bg-civic-hero {
+    background-image:
+      radial-gradient(ellipse 60% 55% at 85% 20%, rgb(245 158 11 / 0.11), transparent 70%),
+      radial-gradient(ellipse 50% 60% at 12% 10%, rgb(7 26 51 / 0.05), transparent 65%),
+      radial-gradient(rgb(7 26 51 / 0.07) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 22px 22px;
   }
 
   /* Custom scrollbars */

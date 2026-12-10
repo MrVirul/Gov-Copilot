@@ -137,8 +137,8 @@ export default function StepBreakdown({
                 aria-pressed={isSpeaking}
                 className={`inline-flex items-center gap-2.5 min-h-11 px-4 text-sm font-semibold rounded-full transition active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   isSpeaking
-                    ? 'bg-accent text-white shadow-elevated'
-                    : 'bg-white text-brand hover:bg-accent-soft'
+                    ? 'bg-amber-400 text-[#071A33] shadow-elevated'
+                    : 'bg-white text-brand hover:bg-amber-50'
                 }`}
               >
                 {isSpeaking ? (
@@ -147,7 +147,7 @@ export default function StepBreakdown({
                       {[0, 1, 2, 3].map((b) => (
                         <motion.span
                           key={b}
-                          className="w-0.5 rounded-full bg-white"
+                          className="w-0.5 rounded-full bg-[#071A33]"
                           animate={{ height: ['30%', '100%', '45%', '85%', '30%'] }}
                           transition={{
                             duration: 1.1,

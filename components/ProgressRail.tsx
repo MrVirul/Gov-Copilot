@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ShieldCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { motion } from 'motion/react';
 import { UI_COPY } from '@/lib/presets';
 import type { LanguageCode } from '@/lib/types';
@@ -35,88 +35,81 @@ export default function ProgressRail({
   ];
 
   return (
-    <div className="no-print bg-surface border-b border-border-subtle">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="hidden lg:flex items-center gap-2 text-xs text-ink-muted">
-          <ShieldCheck className="w-4 h-4 text-status-verified shrink-0" aria-hidden="true" />
-          <span>{copy.privacyNotice}</span>
-        </div>
-
-        <div className="flex items-center gap-3 min-w-0">
-          <ol
-            aria-label={copy.progressLabel}
-            className="flex items-center flex-1 lg:flex-none gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none"
-          >
-            {steps.map((s, i) => {
-              const done = hasAnalysis ? s.n < currentStep || (s.n === 1) : false;
-              const active = s.n === currentStep;
-              return (
-                <li key={s.n} className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  <button
-                    type="button"
-                    disabled={!s.enabled}
-                    onClick={s.onClick}
-                    aria-current={active ? 'step' : undefined}
-                    className={`group relative inline-flex items-center gap-2 min-h-11 pl-1.5 pr-3 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                      s.enabled ? 'cursor-pointer' : 'cursor-not-allowed'
-                    } ${
+    <div className="no-print bg-surface/85 backdrop-blur-md border-b border-border-subtle">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-center gap-3">
+        <ol
+          aria-label={copy.progressLabel}
+          className="flex items-center justify-center gap-1.5 sm:gap-3 overflow-x-auto scrollbar-none"
+        >
+          {steps.map((s, i) => {
+            const done = hasAnalysis && s.n < currentStep;
+            const active = s.n === currentStep;
+            return (
+              <li key={s.n} className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <button
+                  type="button"
+                  disabled={!s.enabled}
+                  onClick={s.onClick}
+                  aria-current={active ? 'step' : undefined}
+                  className={`group relative inline-flex items-center gap-2 min-h-10 pl-1.5 pr-3.5 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    s.enabled ? 'cursor-pointer' : 'cursor-not-allowed'
+                  } ${
+                    active
+                      ? 'text-brand bg-brand/[0.06] ring-1 ring-brand/15'
+                      : done
+                        ? 'text-status-verified hover:bg-emerald-50/80'
+                        : s.enabled
+                          ? 'text-ink-muted hover:bg-surface-sunken'
+                          : 'text-slate-500 opacity-75'
+                  }`}
+                >
+                  <span
+                    className={`flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold shrink-0 transition-colors ${
                       active
-                        ? 'text-brand bg-accent-soft ring-1 ring-accent/30'
+                        ? 'bg-brand text-amber-300 shadow-xs'
                         : done
-                          ? 'text-status-verified hover:bg-surface-sunken'
-                          : s.enabled
-                            ? 'text-ink-muted hover:bg-surface-sunken'
-                            : 'text-slate-500'
+                          ? 'bg-status-verified text-white'
+                          : 'bg-surface-sunken text-ink-subtle ring-1 ring-border-strong'
                     }`}
                   >
-                    <span
-                      className={`flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold shrink-0 ${
-                        active
-                          ? 'bg-accent text-white'
-                          : done
-                            ? 'bg-status-verified text-white'
-                            : 'bg-surface-sunken text-ink-subtle ring-1 ring-border-subtle'
-                      }`}
-                    >
-                      {done && !active ? (
-                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                      ) : (
-                        s.n
-                      )}
-                    </span>
-                    <span className={active ? 'inline' : 'hidden sm:inline'}>{s.label}</span>
-                  </button>
-                  {i < steps.length - 1 && (
-                    <span
-                      aria-hidden="true"
-                      className={`w-4 sm:w-8 h-px shrink-0 ${
-                        s.n < currentStep ? 'bg-status-verified/50' : 'bg-border-strong'
-                      }`}
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+                    {done ? (
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      s.n
+                    )}
+                  </span>
+                  <span className={active ? 'inline' : 'hidden sm:inline'}>{s.label}</span>
+                </button>
+                {i < steps.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className={`w-5 sm:w-10 h-[1.5px] rounded-full shrink-0 transition-colors ${
+                      s.n < currentStep ? 'bg-status-verified/60' : 'bg-border-strong/80'
+                    }`}
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ol>
 
-          {hasAnalysis && currentStep >= 2 && readinessScore !== null && (
-            <motion.span
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tabular-nums ring-1 ${
-                readinessScore >= 85
-                  ? 'bg-emerald-50 text-status-verified ring-emerald-200'
-                  : readinessScore >= 40
-                    ? 'bg-amber-50 text-status-attention ring-amber-200'
-                    : 'bg-surface-sunken text-ink-muted ring-border-subtle'
-              }`}
-              aria-label={`Readiness ${readinessScore} percent`}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
-              {readinessScore}%
-            </motion.span>
-          )}
-        </div>
+        {hasAnalysis && currentStep >= 2 && readinessScore !== null && (
+          <motion.span
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tabular-nums ring-1 ${
+              readinessScore >= 85
+                ? 'bg-emerald-50 text-status-verified ring-emerald-200'
+                : readinessScore >= 40
+                  ? 'bg-amber-50 text-status-attention ring-amber-200'
+                  : 'bg-surface-sunken text-ink-muted ring-border-subtle'
+            }`}
+            aria-label={`Readiness ${readinessScore} percent`}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
+            {readinessScore}%
+          </motion.span>
+        )}
       </div>
     </div>
   );
