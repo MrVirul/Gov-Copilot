@@ -85,6 +85,39 @@ const DEFAULT_SUGGESTIONS: Record<LanguageCode, string[]> = {
   ],
 };
 
+const MARKDOWN_LINK_SPLIT = /(\[[^\]]+\]\([^)]+\))/g;
+const AUTO_LINK_PATTERN =
+  /(https?:\/\/[^\s<>()[\]*]+|\b(?:[a-z0-9-]+\.)*gov\.lk(?:\/[^\s<>()[\]*]*)?|\bwww\.[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s<>()[\]*]*)?)/gi;
+
+function linkifyMarkdown(text: string): string {
+  return text
+    .split(MARKDOWN_LINK_SPLIT)
+    .map((segment, idx) => {
+      // Odd indices are already valid markdown links [label](url)
+      if (idx % 2 === 1) return segment;
+      return segment.replace(AUTO_LINK_PATTERN, (rawMatch) => {
+        const match = rawMatch.replace(/[.,;:!?]+$/, '');
+        const trailing = rawMatch.slice(match.length);
+        const href = /^https?:\/\//i.test(match) ? match : `https://${match}`;
+        return `[${match}](${href})${trailing}`;
+      });
+    })
+    .join('');
+}
+
+function getSafeExternalHref(href: string | undefined): string | null {
+  if (!href) return null;
+  try {
+    const parsed = new URL(href);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export default function HelperDrawer({
   isOpen,
   onClose,
@@ -474,10 +507,60 @@ export default function HelperDrawer({
                             }`}
                           >
                             {isUser ? (
-                              <p>{msg.text}</p>
+                              <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>
                             ) : (
-                              <div className="prose prose-sm prose-slate max-w-none [&>p]:my-1 [&>ul]:my-1.5 [&>ul]:pl-4">
-                                <Markdown>{msg.text}</Markdown>
+                              <div className="max-w-none text-sm leading-7 text-ink">
+                                <Markdown
+                                  components={{
+                                    p: ({ children }) => (
+                                      <p className="mb-3 last:mb-0 leading-7">
+                                        {children}
+                                      </p>
+                                    ),
+                                    ul: ({ children }) => (
+                                      <ul className="my-3 list-disc pl-5 space-y-2 marker:text-[#0178ba]">
+                                        {children}
+                                      </ul>
+                                    ),
+                                    ol: ({ children }) => (
+                                      <ol className="my-3 list-decimal pl-5 space-y-2 marker:text-[#0178ba]">
+                                        {children}
+                                      </ol>
+                                    ),
+                                    li: ({ children }) => (
+                                      <li className="leading-7 pl-0.5">
+                                        {children}
+                                      </li>
+                                    ),
+                                    strong: ({ children }) => (
+                                      <strong className="font-semibold text-ink">
+                                        {children}
+                                      </strong>
+                                    ),
+                                    a: ({ href, children }) => {
+                                      const safeHref = getSafeExternalHref(href);
+                                      if (!safeHref) {
+                                        return <span>{children}</span>;
+                                      }
+                                      return (
+                                        <a
+                                          href={safeHref}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="inline-flex items-baseline gap-0.5 font-medium text-[#015989] underline decoration-[#0178ba]/60 underline-offset-2 hover:text-[#0178ba] break-words"
+                                        >
+                                          <span>{children}</span>
+                                          <ExternalLink
+                                            className="inline w-3 h-3 shrink-0 self-center opacity-75"
+                                            aria-hidden="true"
+                                          />
+                                        </a>
+                                      );
+                                    },
+                                  }}
+                                >
+                                  {linkifyMarkdown(msg.text)}
+                                </Markdown>
                               </div>
                             )}
                           </div>
