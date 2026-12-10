@@ -19,14 +19,12 @@ import type { FormAnalysis, LanguageCode } from '@/lib/types';
 interface StepBreakdownProps {
   analysis: FormAnalysis;
   language: LanguageCode;
-  isReanalyzing: boolean;
   onSwitchForm: () => void;
 }
 
 export default function StepBreakdown({
   analysis,
   language,
-  isReanalyzing,
   onSwitchForm,
 }: StepBreakdownProps) {
   const copy = UI_COPY[language];
@@ -103,9 +101,7 @@ export default function StepBreakdown({
   return (
     <section
       aria-labelledby="step2-heading"
-      className={`space-y-8 transition-opacity duration-200 ${
-        isReanalyzing ? 'opacity-60 pointer-events-none' : 'opacity-100'
-      }`}
+      className="space-y-8"
     >
       {/* Form Overview — GOV.LK official institutional card */}
       <div className="bg-surface border border-border-subtle rounded-[3px] shadow-card overflow-hidden">

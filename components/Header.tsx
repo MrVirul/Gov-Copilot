@@ -1,6 +1,6 @@
 'use client';
 
-import { Landmark, Loader2, MessageSquareText, Trash2 } from 'lucide-react';
+import { Landmark, MessageSquareText, Trash2 } from 'lucide-react';
 import { LANGUAGE_OPTIONS, UI_COPY } from '@/lib/presets';
 import type { LanguageCode } from '@/lib/types';
 
@@ -9,7 +9,6 @@ interface HeaderProps {
   onLanguageChange: (lang: LanguageCode) => void;
   onOpenHelper: () => void;
   onWipeSessionData: () => void;
-  isReanalyzingLanguage: boolean;
 }
 
 const PORTAL_TAGLINE: Record<LanguageCode, string> = {
@@ -45,12 +44,10 @@ const TOP_BAR_LINKS: Record<
 function LanguageSwitcher({
   language,
   onLanguageChange,
-  disabled,
   label,
 }: {
   language: LanguageCode;
   onLanguageChange: (lang: LanguageCode) => void;
-  disabled: boolean;
   label: string;
 }) {
   return (
@@ -66,10 +63,9 @@ function LanguageSwitcher({
             >
               <button
                 type="button"
-                disabled={disabled}
                 onClick={() => onLanguageChange(opt.code)}
                 aria-pressed={active}
-                className={`min-h-9 px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] leading-none whitespace-nowrap cursor-pointer transition-colors disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35] ${
+                className={`min-h-9 px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] leading-none whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35] ${
                   active
                     ? 'text-white font-bold underline decoration-[#FF6B35] decoration-2 underline-offset-4'
                     : 'text-[#d4d4d4] hover:text-white hover:bg-[#111111]'
@@ -90,7 +86,6 @@ export default function Header({
   onLanguageChange,
   onOpenHelper,
   onWipeSessionData,
-  isReanalyzingLanguage,
 }: HeaderProps) {
   const copy = UI_COPY[language];
   const topLinks = TOP_BAR_LINKS[language];
@@ -151,16 +146,9 @@ export default function Header({
               GOV.LK · Copilot
             </span>
             <div className="flex items-center gap-2">
-              {isReanalyzingLanguage && (
-                <Loader2
-                  className="w-3.5 h-3.5 animate-spin text-[#7accfc]"
-                  aria-label={copy.translatingLabel}
-                />
-              )}
               <LanguageSwitcher
                 language={language}
                 onLanguageChange={onLanguageChange}
-                disabled={isReanalyzingLanguage}
                 label={copy.languageNavLabel}
               />
             </div>
