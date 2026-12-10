@@ -69,9 +69,9 @@ function LanguageSwitcher({
                 disabled={disabled}
                 onClick={() => onLanguageChange(opt.code)}
                 aria-pressed={active}
-                className={`min-h-9 px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] leading-none whitespace-nowrap cursor-pointer transition-colors disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7accfc] ${
+                className={`min-h-9 px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] leading-none whitespace-nowrap cursor-pointer transition-colors disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35] ${
                   active
-                    ? 'text-white font-bold underline decoration-[#7accfc] decoration-2 underline-offset-4'
+                    ? 'text-white font-bold underline decoration-[#FF6B35] decoration-2 underline-offset-4'
                     : 'text-[#d4d4d4] hover:text-white hover:bg-[#111111]'
                 }`}
               >
@@ -97,6 +97,9 @@ export default function Header({
 
   return (
     <header className="no-print sticky top-0 z-30 bg-[#ededed] border-b border-[#dcdcdc]">
+      {/* Subtle 3px third-color brand accent bar */}
+      <div aria-hidden="true" className="h-[3px] w-full bg-[#FF6B35]" />
+
       {/* Tier 1: Official GOV.LK Charcoal Top Utility Bar (#464646) */}
       <div className="bg-[#464646] text-white">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 min-h-[44px]">
@@ -215,7 +218,7 @@ export default function Header({
             <button
               type="button"
               onClick={onOpenHelper}
-              className="inline-flex items-center gap-2 min-h-10 px-4 text-xs sm:text-[13px] font-semibold text-white bg-[#015989] hover:bg-[#005180] active:bg-[#033f61] rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba] focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2 min-h-10 px-4 text-xs sm:text-[13px] font-semibold text-white bg-[#FF6B35] hover:bg-[#e55824] active:bg-[#cc4a1b] rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba] focus-visible:ring-offset-2"
             >
               <MessageSquareText className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">{copy.askHelper}</span>

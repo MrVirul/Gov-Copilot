@@ -58,7 +58,7 @@ export default function MobileActionBar({
           type="button"
           onClick={onOpenHelper}
           aria-label={copy.askHelper}
-          className="inline-flex items-center justify-center min-w-12 min-h-12 text-white bg-[#0178ba] hover:bg-[#015989] rounded-[3px] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#015989]"
+          className="inline-flex items-center justify-center min-w-12 min-h-12 text-white bg-[#FF6B35] hover:bg-[#e55824] rounded-[3px] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#015989]"
         >
           <MessageSquareText className="w-5 h-5" aria-hidden="true" />
         </button>

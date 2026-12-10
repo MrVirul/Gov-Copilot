@@ -664,7 +664,7 @@ export default function GovCopilotApp() {
       </main>
 
       {/* Official GOV.LK Two-Tier Institutional Footer (#015989 + #033f61) */}
-      <footer className="no-print mt-auto">
+      <footer className="no-print mt-auto border-t-[3px] border-[#FF6B35]">
         <div className="bg-[#015989] text-white">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="space-y-2.5">

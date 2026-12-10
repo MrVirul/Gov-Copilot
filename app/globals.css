@@ -39,10 +39,13 @@
   --color-gov-topbar: #464646;
   --color-gov-sky: #7accfc;
 
-  /* Accent (maps to GOV.LK banner cerulean for focus/highlights) */
+  /* Accent & third color (#FF6B35 warm vermilion — used sparingly) */
   --color-accent: #0178ba;
   --color-accent-strong: #015989;
   --color-accent-soft: #e6f3fa;
+  --color-coral: #ff6b35;
+  --color-coral-hover: #e55824;
+  --color-coral-soft: #fff2ec;
   --color-gold: #f59e0b;
   --color-gold-bright: #fbbf24;
 

@@ -54,7 +54,7 @@ export default function ProgressRail({
                     s.enabled ? 'cursor-pointer' : 'cursor-not-allowed'
                   } ${
                     active
-                      ? 'border-[#0178ba] text-[#015989] font-bold'
+                      ? 'border-[#FF6B35] text-[#015989] font-bold'
                       : done
                         ? 'border-transparent text-status-verified font-semibold hover:text-[#015989]'
                         : s.enabled
@@ -65,7 +65,7 @@ export default function ProgressRail({
                   <span
                     className={`font-mono text-[11px] font-bold tabular-nums ${
                       active
-                        ? 'text-[#0178ba]'
+                        ? 'text-[#FF6B35]'
                         : done
                           ? 'text-status-verified'
                           : 'text-[#8c8c8c]'

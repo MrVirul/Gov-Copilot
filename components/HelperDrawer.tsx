@@ -724,7 +724,7 @@ export default function HelperDrawer({
                     isSending
                   }
                   aria-label={copy.sendLabel}
-                  className="flex items-center justify-center w-10 h-10 rounded-[3px] bg-[#015989] hover:bg-[#005180] text-white disabled:opacity-40 disabled:cursor-not-allowed transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]"
+                  className="flex items-center justify-center w-10 h-10 rounded-[3px] bg-[#FF6B35] hover:bg-[#e55824] text-white disabled:opacity-40 disabled:cursor-not-allowed transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]"
                 >
                   {isSending ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

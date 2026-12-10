@@ -391,6 +391,7 @@ export default function StepUpload({
               >
                 {copy.heroTitle}
               </h1>
+              <div aria-hidden="true" className="h-[3px] w-12 bg-[#FF6B35]" />
               <p
                 className={`text-white/95 max-w-2xl ${
                   isIndic
@@ -467,7 +468,7 @@ export default function StepUpload({
                   >
                     {local.linkboxItems[0]}
                   </a>
-                  <span className="px-2.5 text-black font-bold" aria-hidden="true">
+                  <span className="px-2.5 text-[#FF6B35] font-bold" aria-hidden="true">
                     |
                   </span>
                   <a
@@ -476,7 +477,7 @@ export default function StepUpload({
                   >
                     {local.linkboxItems[1]}
                   </a>
-                  <span className="px-2.5 text-black font-bold" aria-hidden="true">
+                  <span className="px-2.5 text-[#FF6B35] font-bold" aria-hidden="true">
                     |
                   </span>
                   <span className="text-[#464646] font-semibold">
@@ -530,14 +531,14 @@ export default function StepUpload({
                     }}
                     className={`group w-full min-h-[190px] rounded-[3px] border-2 border-dashed flex flex-col items-center justify-center text-center p-6 gap-3.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba] ${
                       isDragging
-                        ? 'border-[#0178ba] bg-[#e6f3fa]'
+                        ? 'border-[#FF6B35] bg-[#fff2ec]'
                         : 'border-[#cccccc] bg-[#fafafa] hover:border-[#015989] hover:bg-[#f2f8fc]'
                     }`}
                   >
                     <span
                       className={`flex items-center justify-center w-12 h-12 rounded-[3px] transition-colors ${
                         isDragging
-                          ? 'bg-[#0178ba] text-white'
+                          ? 'bg-[#FF6B35] text-white'
                           : 'bg-[#015989] text-white group-hover:bg-[#005180]'
                       }`}
                     >
