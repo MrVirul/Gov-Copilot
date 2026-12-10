@@ -7,6 +7,7 @@
 ------------------------------------------------------------------- */
 @theme inline {
   /* Typography (CSS variables are injected by next/font in layout.tsx) */
+  --font-serif: var(--font-fraunces), var(--font-noto-sinhala), var(--font-noto-tamil), Georgia, serif;
   --font-sans: var(--font-public-sans), var(--font-noto-sinhala), var(--font-noto-tamil), system-ui, -apple-system, sans-serif;
   --font-display: var(--font-jakarta), var(--font-noto-sinhala), var(--font-noto-tamil), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
@@ -56,9 +57,31 @@
     font-family: var(--font-display);
   }
 
-  /* Indic scripts need a little more line-height to avoid clipped marks */
+  /* Indic scripts: crisp weight (avoid faux-800), comfortable optical line-height */
+  html[lang="si"] {
+    font-family: var(--font-noto-sinhala), var(--font-public-sans), system-ui, sans-serif;
+  }
+  html[lang="ta"] {
+    font-family: var(--font-noto-tamil), var(--font-public-sans), system-ui, sans-serif;
+  }
+  html[lang="si"] h1,
+  html[lang="si"] h2,
+  html[lang="si"] h3,
+  html[lang="si"] h4 {
+    font-family: var(--font-noto-sinhala), var(--font-jakarta), system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  html[lang="ta"] h1,
+  html[lang="ta"] h2,
+  html[lang="ta"] h3,
+  html[lang="ta"] h4 {
+    font-family: var(--font-noto-tamil), var(--font-jakarta), system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
   :lang(si), :lang(ta) {
-    line-height: 1.7;
+    line-height: 1.72;
   }
 
   /* Minimum 44px touch targets are applied per-component via min-h-11 / min-w-11 */
@@ -84,13 +107,15 @@
     border-bottom: 1px solid rgb(255 255 255 / 0.09);
   }
 
-  /* Subtle architectural dot grid + warm civic ambient glow */
+  /* Architectural dark sapphire hero surface with hairline grid & subtle gold glow */
   .bg-civic-hero {
+    background-color: #071a33;
     background-image:
-      radial-gradient(ellipse 60% 55% at 85% 20%, rgb(245 158 11 / 0.11), transparent 70%),
-      radial-gradient(ellipse 50% 60% at 12% 10%, rgb(7 26 51 / 0.05), transparent 65%),
-      radial-gradient(rgb(7 26 51 / 0.07) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 22px 22px;
+      radial-gradient(ellipse 55% 75% at 88% 12%, rgb(245 158 11 / 0.16), transparent 68%),
+      radial-gradient(ellipse 45% 65% at 10% 90%, rgb(16 185 129 / 0.08), transparent 65%),
+      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
   }
 
   /* Custom scrollbars */

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import {
+  Fraunces,
   IBM_Plex_Mono,
   Noto_Sans_Sinhala,
   Noto_Sans_Tamil,
@@ -7,6 +8,13 @@ import {
   Public_Sans,
 } from 'next/font/google';
 import './globals.css';
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  display: 'swap',
+  variable: '--font-fraunces',
+});
 
 const publicSans = Public_Sans({
   subsets: ['latin'],
@@ -68,6 +76,7 @@ export const viewport: Viewport = {
 };
 
 const fontVars = [
+  fraunces.variable,
   publicSans.variable,
   jakarta.variable,
   plexMono.variable,
