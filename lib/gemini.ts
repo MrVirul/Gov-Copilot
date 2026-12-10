@@ -20,9 +20,11 @@ export const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 
 const PLACEHOLDER_KEY = 'MY_GEMINI_API_KEY';
 const KEY_COOLDOWN_MS = 60_000; // 60s cooldown matches Gemini's 1-minute RPM window
+const GROUNDING_COOLDOWN_MS = 10 * 60_000; // 10m cooldown for keys without Search Grounding quota
 
 const clientPool = new Map<string, GoogleGenAI>();
 const cooldownByKeyAndModel = new Map<string, number>();
+const groundingCooldownByKey = new Map<string, number>();
 let roundRobinCursor = 0;
 
 function parseEnvValue(rawValue: string): string {
@@ -191,6 +193,28 @@ function stripThinkingConfig(
   return copy;
 }
 
+function hasGoogleSearchTool(
+  config: GenerateContentParameters['config']
+): boolean {
+  const tools = config?.tools;
+  if (!Array.isArray(tools)) return false;
+  return tools.some(
+    (tool) =>
+      typeof tool === 'object' && tool !== null && 'googleSearch' in tool
+  );
+}
+
+function stripToolsConfig(
+  config: GenerateContentParameters['config']
+): GenerateContentParameters['config'] {
+  if (!config) return undefined;
+  const copy = { ...config };
+  if ('tools' in copy) {
+    delete copy.tools;
+  }
+  return copy;
+}
+
 function getOrderedKeyIndices(totalKeys: number, model: string): number[] {
   const now = Date.now();
   const start = roundRobinCursor % totalKeys;
@@ -233,22 +257,82 @@ export async function generateContentResilient(
 
   const callWithClient = async (
     client: GoogleGenAI,
-    model: string
+    model: string,
+    callParams: Omit<GenerateContentParameters, 'model'>
   ): Promise<GenerateContentResponse> => {
     const isPrimary = model === GEMINI_MODEL;
     return await client.models.generateContent({
-      ...params,
+      ...callParams,
       model,
       config: isPrimary
         ? {
-            ...params.config,
+            ...callParams.config,
             thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           }
-        : stripThinkingConfig(params.config),
+        : stripThinkingConfig(callParams.config),
     });
   };
 
   let lastError: unknown;
+
+  // If Google Search Grounding is requested, attempt it on the primary model only
+  // using keys not in grounding cooldown. Grounding quota failures (429) are
+  // isolated from the main key cooldown pool and fall back to ungrounded generation.
+  if (hasGoogleSearchTool(params.config)) {
+    const groundingDisabled =
+      process.env.ENABLE_GEMINI_SEARCH_GROUNDING?.trim().toLowerCase() ===
+      'false';
+
+    if (!groundingDisabled) {
+      const primaryModel = modelOrder[0];
+      const now = Date.now();
+      const groundedCandidates = getOrderedKeyIndices(
+        keys.length,
+        primaryModel
+      ).filter((keyIdx) => (groundingCooldownByKey.get(keys[keyIdx]) ?? 0) <= now);
+
+      for (let i = 0; i < groundedCandidates.length; i++) {
+        const keyIdx = groundedCandidates[i];
+        const apiKey = keys[keyIdx];
+        const client = keys.length > 1 ? getOrCreateClient(apiKey) : ai;
+
+        try {
+          return await callWithClient(client, primaryModel, params);
+        } catch (error) {
+          lastError = error;
+          const rateLimited = isRateLimitError(error);
+          const transient = isTransientUnavailableError(error);
+
+          if (rateLimited) {
+            groundingCooldownByKey.set(apiKey, Date.now() + GROUNDING_COOLDOWN_MS);
+            console.warn(
+              `[gemini] Key #${keyIdx + 1} hit grounding quota/429 on ${primaryModel}; cooling grounding for 10m.`
+            );
+            continue;
+          }
+
+          if (transient) {
+            if (i < groundedCandidates.length - 1) {
+              await new Promise((resolve) => setTimeout(resolve, 450));
+            }
+            continue;
+          }
+
+          // Non-quota tool error: break out and fall back to ungrounded generation
+          console.warn(
+            `[gemini] Grounded call failed on ${primaryModel}; falling back to ungrounded generation.`
+          );
+          break;
+        }
+      }
+    }
+
+    // Fall back to ungrounded generation without tools
+    params = {
+      ...params,
+      config: stripToolsConfig(params.config),
+    };
+  }
 
   for (const model of modelOrder) {
     const candidateIndices = getOrderedKeyIndices(keys.length, model);
@@ -258,7 +342,7 @@ export async function generateContentResilient(
       const client = keys.length > 1 ? getOrCreateClient(keys[keyIdx]) : ai;
 
       try {
-        return await callWithClient(client, model);
+        return await callWithClient(client, model, params);
       } catch (error) {
         lastError = error;
         const rateLimited = isRateLimitError(error);

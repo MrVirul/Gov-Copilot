@@ -272,7 +272,7 @@ export default function HelperDrawer({
               }
             : undefined,
           completedFormReview: completedFormReview ?? undefined,
-          history: [...messages, userMsg].slice(-6).map((m) => ({
+          history: messages.slice(-4).map((m) => ({
             id: m.id,
             role: m.role,
             text: m.text,
