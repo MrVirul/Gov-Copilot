@@ -106,6 +106,21 @@ export class GeminiConfigError extends Error {
   }
 }
 
+function isRateLimitError(error: unknown): boolean {
+  const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  const status =
+    typeof error === 'object' && error !== null && 'status' in error
+      ? Number((error as { status?: unknown }).status)
+      : 0;
+
+  return (
+    status === 429 ||
+    message.includes('429') ||
+    message.includes('resource_exhausted') ||
+    message.includes('quota')
+  );
+}
+
 function isTransientUnavailableError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   const status =
@@ -125,42 +140,73 @@ function isTransientUnavailableError(error: unknown): boolean {
   );
 }
 
+function stripThinkingConfig(
+  config: GenerateContentParameters['config']
+): GenerateContentParameters['config'] {
+  if (!config) return undefined;
+  const copy = { ...config };
+  if ('thinkingConfig' in copy) {
+    delete copy.thinkingConfig;
+  }
+  return copy;
+}
+
 export async function generateContentResilient(
   ai: GoogleGenAI,
-  params: Omit<GenerateContentParameters, 'model'>
+  params: Omit<GenerateContentParameters, 'model'>,
+  options?: { preferFastModel?: boolean }
 ): Promise<GenerateContentResponse> {
-  // Primary attempt: gemini-4-hydrogen with brief retry on transient 5xx/503
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      return await ai.models.generateContent({
-        ...params,
-        model: GEMINI_MODEL,
-        config: {
-          ...params.config,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        },
-      });
-    } catch (error) {
-      if (!isTransientUnavailableError(error)) {
-        throw error;
-      }
-      if (attempt === 0) {
-        await new Promise((resolve) => setTimeout(resolve, 650));
+  const callModel = async (model: string): Promise<GenerateContentResponse> => {
+    const isPrimary = model === GEMINI_MODEL;
+    return await ai.models.generateContent({
+      ...params,
+      model,
+      config: isPrimary
+        ? {
+            ...params.config,
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          }
+        : stripThinkingConfig(params.config),
+    });
+  };
+
+  const modelOrder = options?.preferFastModel
+    ? [GEMINI_FALLBACK_MODEL, GEMINI_MODEL]
+    : [GEMINI_MODEL, GEMINI_FALLBACK_MODEL];
+
+  let lastError: unknown;
+
+  for (let m = 0; m < modelOrder.length; m++) {
+    const model = modelOrder[m];
+    const maxAttempts = m === modelOrder.length - 1 ? 2 : 1;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        return await callModel(model);
+      } catch (error) {
+        lastError = error;
+        const rateLimited = isRateLimitError(error);
+        const transient = isTransientUnavailableError(error);
+
+        if (!rateLimited && !transient) {
+          throw error;
+        }
+
+        // If rate-limited on first model, jump straight to fallback model without wasting RPM
+        if (rateLimited && m < modelOrder.length - 1) {
+          break;
+        }
+
+        // Brief backoff before retrying the fallback model
+        if (attempt < maxAttempts - 1) {
+          const delayMs = rateLimited ? 1500 : 650;
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+        }
       }
     }
   }
 
-  // Fallback on sustained 503 high-demand spikes: gemini-3.5-flash-lite
-  const fallbackConfig = params.config ? { ...params.config } : undefined;
-  if (fallbackConfig && 'thinkingConfig' in fallbackConfig) {
-    delete fallbackConfig.thinkingConfig;
-  }
-
-  return await ai.models.generateContent({
-    ...params,
-    model: GEMINI_FALLBACK_MODEL,
-    config: fallbackConfig,
-  });
+  throw lastError;
 }
 
 export function formatGeminiApiError(error: unknown): {
@@ -226,11 +272,19 @@ export function formatGeminiApiError(error: unknown): {
   };
 }
 
+const oodValidationCache = new Map<string, OodValidationResult>();
+
 export async function validateDocumentOOD(
   file: OodValidationFileInput,
   mode: OodValidationMode,
   selectedLanguage: LanguageCode
 ): Promise<OodValidationResult> {
+  const cacheKey = `${mode}:${selectedLanguage}:${file.mimeType}:${file.fileData.length}:${file.fileData.slice(0, 48)}:${file.fileData.slice(-48)}`;
+  const cached = oodValidationCache.get(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   const ai = getGeminiClient();
   const langOption =
     LANGUAGE_OPTIONS.find((l) => l.code === selectedLanguage) ??
@@ -245,17 +299,19 @@ export async function validateDocumentOOD(
 - ACCEPT (isAllowed = true): Official IDs (NIC, passport, driving license), birth/marriage/death certificates, utility bills (CEB electricity, Water Board, telecom), bank statements, studio photo receipts (ICAO slips), police reports, official letters, or formal passport-style ID photos.
 - REJECT (isAllowed = false): Unrelated casual photos, selfies, memes, food, commercial restaurant/retail receipts, random screenshots, landscapes, or pets.`;
 
-  const response = await generateContentResilient(ai, {
-    contents: {
-      parts: [
-        {
-          inlineData: {
-            mimeType: file.mimeType,
-            data: file.fileData,
+  const response = await generateContentResilient(
+    ai,
+    {
+      contents: {
+        parts: [
+          {
+            inlineData: {
+              mimeType: file.mimeType,
+              data: file.fileData,
+            },
           },
-        },
-        {
-          text: `Perform a fast Out-of-Distribution (OOD) document relevance pre-check on this uploaded file (filename: "${file.fileName || 'uploaded_file'}").
+          {
+            text: `Perform a fast Out-of-Distribution (OOD) document relevance pre-check on this uploaded file (filename: "${file.fileName || 'uploaded_file'}").
 
 ${modeRules}
 
@@ -265,52 +321,54 @@ Return JSON strictly matching the schema:
 - documentTypeDetected: short, clear English label describing what was detected (e.g., "Sri Lankan Passport Form", "CEB Utility Bill", "Restaurant Receipt", "Random Selfie", "Meme Image").
 - warningTitle: short warning heading written strictly in this language: ${langOption.promptInstruction} (if isAllowed is true, still provide a brief confirmation or neutral title in that language).
 - warningMessage: friendly 1-2 sentence explanation written strictly in this language: ${langOption.promptInstruction} clearly stating what was detected and why it was flagged (or why it looks valid if allowed).`,
-        },
-      ],
-    },
-    config: {
-      systemInstruction:
-        'You are Gov-Copilot OOD Document Validation Gate, a fast, accurate pre-check classifier for a Sri Lankan civic-tech copilot. Distinguish genuine government forms and official supporting documents from unrelated or casual uploads. Be fair to slightly blurry or handwritten official scans while reliably flagging clearly unrelated images.',
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          isAllowed: {
-            type: Type.BOOLEAN,
-            description:
-              'True if the uploaded document is relevant and allowed for the specified mode; false otherwise.',
           },
-          confidence: {
-            type: Type.NUMBER,
-            description:
-              'Confidence score between 0 and 1 for the classification decision.',
-          },
-          documentTypeDetected: {
-            type: Type.STRING,
-            description:
-              'Short label of what was detected (e.g., "Sri Lankan Passport Form", "Restaurant Receipt", "Random Selfie").',
-          },
-          warningTitle: {
-            type: Type.STRING,
-            description:
-              'Short, citizen-friendly warning heading in the requested language.',
-          },
-          warningMessage: {
-            type: Type.STRING,
-            description:
-              'Friendly 1-2 sentence explanation in the requested language stating what was detected and why it was flagged.',
-          },
-        },
-        required: [
-          'isAllowed',
-          'confidence',
-          'documentTypeDetected',
-          'warningTitle',
-          'warningMessage',
         ],
       },
+      config: {
+        systemInstruction:
+          'You are Gov-Copilot OOD Document Validation Gate, a fast, accurate pre-check classifier for a Sri Lankan civic-tech copilot. Distinguish genuine government forms and official supporting documents from unrelated or casual uploads. Be fair to slightly blurry or handwritten official scans while reliably flagging clearly unrelated images.',
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            isAllowed: {
+              type: Type.BOOLEAN,
+              description:
+                'True if the uploaded document is relevant and allowed for the specified mode; false otherwise.',
+            },
+            confidence: {
+              type: Type.NUMBER,
+              description:
+                'Confidence score between 0 and 1 for the classification decision.',
+            },
+            documentTypeDetected: {
+              type: Type.STRING,
+              description:
+                'Short label of what was detected (e.g., "Sri Lankan Passport Form", "Restaurant Receipt", "Random Selfie").',
+            },
+            warningTitle: {
+              type: Type.STRING,
+              description:
+                'Short, citizen-friendly warning heading in the requested language.',
+            },
+            warningMessage: {
+              type: Type.STRING,
+              description:
+                'Friendly 1-2 sentence explanation in the requested language stating what was detected and why it was flagged.',
+            },
+          },
+          required: [
+            'isAllowed',
+            'confidence',
+            'documentTypeDetected',
+            'warningTitle',
+            'warningMessage',
+          ],
+        },
+      },
     },
-  });
+    { preferFastModel: true }
+  );
 
   const rawText = (response.text ?? '').trim();
   if (!rawText) {
@@ -322,7 +380,7 @@ Return JSON strictly matching the schema:
     ? Math.min(1, Math.max(0, Number(parsed.confidence)))
     : 0;
 
-  return {
+  const result: OodValidationResult = {
     isAllowed: Boolean(parsed.isAllowed),
     confidence: clampedConfidence,
     documentTypeDetected:
@@ -333,4 +391,10 @@ Return JSON strictly matching the schema:
       parsed.warningMessage?.trim() ||
       'This file does not appear to be a valid government document.',
   };
+
+  if (oodValidationCache.size > 40) {
+    oodValidationCache.clear();
+  }
+  oodValidationCache.set(cacheKey, result);
+  return result;
 }
