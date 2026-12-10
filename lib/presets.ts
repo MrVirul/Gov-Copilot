@@ -206,6 +206,12 @@ export interface UiCopy {
   helperTitle: string;
   helperSubtitle: string;
   helperPlaceholder: string;
+  helperAttachForm: string;
+  helperReviewReady: string;
+  helperReviewComplete: string;
+  helperRemoveForm: string;
+  helperUploadDisclosure: string;
+  helperReviewPrompt: string;
   voiceStart: string;
   voiceStop: string;
   statusVerified: string;
@@ -256,6 +262,14 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     helperTitle: 'Quick Form Helper',
     helperSubtitle: 'Ask in English, Sinhala, Tamil, or Singlish — by text or voice.',
     helperPlaceholder: 'Ask e.g. "Mekata Grama Niladhari sign eka oneda?"',
+    helperAttachForm: 'Attach a completed form to review',
+    helperReviewReady: 'Ready to review',
+    helperReviewComplete: 'Review complete — ask a follow-up',
+    helperRemoveForm: 'Remove attached form',
+    helperUploadDisclosure:
+      'Attached forms are sent to Google Gemini for review and are not saved by RajaSeva. Upload only if you are comfortable sharing the document.',
+    helperReviewPrompt:
+      'Review my completed form and tell me what appears missing or needs correction.',
     voiceStart: 'Speak question',
     voiceStop: 'Stop listening',
     statusVerified: 'Verified',
@@ -304,6 +318,14 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     helperTitle: 'ඉක්මන් පෝරම සහායක',
     helperSubtitle: 'සිංහල, දෙමළ, ඉංග්‍රීසි හෝ සිංග්ලිෂ් වලින් ටයිප් කර හෝ කතා කර අසන්න.',
     helperPlaceholder: 'උදා: "මේකට ග්‍රාම නිලධාරී අත්සන ඕනෙද?"',
+    helperAttachForm: 'පුරවා අවසන් කළ පෝරමය අමුණන්න',
+    helperReviewReady: 'පරීක්ෂා කිරීමට සූදානම්',
+    helperReviewComplete: 'පරීක්ෂාව අවසන් — තවත් ප්‍රශ්න අසන්න',
+    helperRemoveForm: 'අමුණා ඇති පෝරමය ඉවත් කරන්න',
+    helperUploadDisclosure:
+      'අමුණන පෝරම Google Gemini මගින් පරීක්ෂා කරයි. RajaSeva ඒවා ගබඩා නොකරයි. ලේඛනය බෙදා ගැනීමට ඔබ එකඟ නම් පමණක් අප්ලෝඩ් කරන්න.',
+    helperReviewPrompt:
+      'මා පුරවා ඇති පෝරමය පරීක්ෂා කර, අඩු හෝ නිවැරදි කළ යුතු දේ කියන්න.',
     voiceStart: 'කතා කරන්න',
     voiceStop: 'නවත්වන්න',
     statusVerified: 'තහවුරු විය',
@@ -352,6 +374,14 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     helperTitle: 'விரைவு படிவ உதவியாளர்',
     helperSubtitle: 'தமிழ், சிங்களம், ஆங்கிலம் அல்லது சிங்கிலிஷில் தட்டச்சு செய்து அல்லது பேசி கேளுங்கள்.',
     helperPlaceholder: 'எ.கா: "இதற்கு கிராம சேவகர் கையொப்பம் தேவையா?"',
+    helperAttachForm: 'பூர்த்தி செய்த படிவத்தை இணைக்கவும்',
+    helperReviewReady: 'சரிபார்க்கத் தயார்',
+    helperReviewComplete: 'சரிபார்ப்பு முடிந்தது — தொடர்ந்து கேளுங்கள்',
+    helperRemoveForm: 'இணைக்கப்பட்ட படிவத்தை அகற்றவும்',
+    helperUploadDisclosure:
+      'இணைக்கப்படும் படிவங்கள் Google Gemini மூலம் சரிபார்க்கப்படும். RajaSeva அவற்றைச் சேமிக்காது. ஆவணத்தைப் பகிர நீங்கள் சம்மதித்தால் மட்டுமே பதிவேற்றவும்.',
+    helperReviewPrompt:
+      'நான் பூர்த்தி செய்த படிவத்தைச் சரிபார்த்து, விடுபட்டவை அல்லது திருத்த வேண்டியவற்றைக் கூறுங்கள்.',
     voiceStart: 'பேசி கேளுங்கள்',
     voiceStop: 'நிறுத்து',
     statusVerified: 'சரிபார்க்கப்பட்டது',
@@ -400,6 +430,14 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     helperTitle: 'Quick Form Helper',
     helperSubtitle: 'Singlish, Sinhala, Tamil, or English walin type karala hari katha karala hari ahanna.',
     helperPlaceholder: 'Ahanna e.g. "Mekata Grama Niladhari sign eka oneda?"',
+    helperAttachForm: 'Purawala iwara form eka attach karanna',
+    helperReviewReady: 'Review karanna ready',
+    helperReviewComplete: 'Review iwari — follow-up ahanna',
+    helperRemoveForm: 'Attach kala form eka remove karanna',
+    helperUploadDisclosure:
+      'Attach karana forms Google Gemini eken review karanawa. RajaSeva ewa save karanne na. Document eka share karanna kamathi nam witharak upload karanna.',
+    helperReviewPrompt:
+      'Mama purawala form eka review karala, adu dewal hari hadanna one dewal hari kiyanna.',
     voiceStart: 'Katha karanna',
     voiceStop: 'Nawaththanna',
     statusVerified: 'Hari / Verified',

@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import {
+  FileText,
   Loader2,
   Mic,
   MicOff,
+  Paperclip,
   Send,
   Volume2,
   VolumeX,
@@ -14,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FORM_PRESETS, LANGUAGE_OPTIONS, UI_COPY } from '@/lib/presets';
+import { encodeUploadedFile, type EncodedFile } from '@/lib/sample-docs';
 import type {
   DocumentVerificationResult,
   FormAnalysis,
@@ -92,6 +95,11 @@ export default function HelperDrawer({
   const [isSending, setIsSending] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
+  const [completedForm, setCompletedForm] = useState<EncodedFile | null>(null);
+  const [completedFormReview, setCompletedFormReview] = useState<string | null>(
+    null
+  );
+  const completedFormInputRef = useRef<HTMLInputElement | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const idCounterRef = useRef(0);
@@ -125,6 +133,23 @@ export default function HelperDrawer({
 
   const suggestions =
     activePreset?.suggestedQuestions[language] ?? DEFAULT_SUGGESTIONS[language];
+
+  const handleCompletedFormSelection = async (file: File | undefined) => {
+    if (!file) return;
+
+    try {
+      const encodedFile = await encodeUploadedFile(file);
+      setCompletedForm(encodedFile);
+      setCompletedFormReview(null);
+    } catch (err) {
+      onNotifyError(
+        'Could not add completed form',
+        err instanceof Error
+          ? err.message
+          : 'Please select a valid JPG, PNG, WebP, or PDF file.'
+      );
+    }
+  };
 
   const handleToggleVoice = () => {
     if (typeof window === 'undefined') return;
@@ -205,8 +230,14 @@ export default function HelperDrawer({
   };
 
   const handleSubmit = async (questionOverride?: string) => {
-    const questionText = (questionOverride ?? input).trim();
+    const questionText =
+      (questionOverride ?? input).trim() ||
+      (completedForm && !completedFormReview
+        ? copy.helperReviewPrompt
+        : '');
     if (!questionText || isSending) return;
+    const formToReview =
+      completedForm && !completedFormReview ? completedForm : null;
 
     idCounterRef.current += 1;
     const userMsg: HelperMessage = {
@@ -232,13 +263,28 @@ export default function HelperDrawer({
           language,
           formContext: analysis,
           verifications,
-          history: [...messages, userMsg],
+          completedForm: formToReview
+            ? {
+                fileData: formToReview.base64Data,
+                mimeType: formToReview.mimeType,
+              }
+            : undefined,
+          completedFormReview: completedFormReview ?? undefined,
+          history: [...messages, userMsg].slice(-6),
         }),
       });
 
-      const data = (await res.json()) as { answer?: string; error?: string };
+      const data = (await res.json()) as {
+        answer?: string;
+        reviewSummary?: string;
+        error?: string;
+      };
       if (!res.ok || !data.answer) {
         throw new Error(data.error || 'Could not get a response from RajaSeva.');
+      }
+
+      if (formToReview) {
+        setCompletedFormReview(data.reviewSummary || data.answer);
       }
 
       idCounterRef.current += 1;
@@ -421,7 +467,57 @@ export default function HelperDrawer({
               }}
               className="p-4 border-t border-slate-200 bg-white space-y-2"
             >
+              <input
+                ref={completedFormInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                className="hidden"
+                onChange={(e) => {
+                  void handleCompletedFormSelection(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              {completedForm && (
+                <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                  <FileText
+                    className="h-4 w-4 shrink-0 text-[#0F2942]"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-medium text-slate-800">
+                      {completedForm.fileName}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {completedFormReview
+                        ? copy.helperReviewComplete
+                        : copy.helperReviewReady}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isSending}
+                    onClick={() => {
+                      setCompletedForm(null);
+                      setCompletedFormReview(null);
+                    }}
+                    aria-label={copy.helperRemoveForm}
+                    className="rounded p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900 disabled:opacity-50"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isSending}
+                  onClick={() => completedFormInputRef.current?.click()}
+                  aria-label={copy.helperAttachForm}
+                  title={copy.helperAttachForm}
+                  className="rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-[#0F2942] transition-colors hover:bg-slate-100 disabled:opacity-50"
+                >
+                  <Paperclip className="h-4 w-4" aria-hidden="true" />
+                </button>
                 <button
                   type="button"
                   onClick={handleToggleVoice}
@@ -452,13 +548,20 @@ export default function HelperDrawer({
 
                 <button
                   type="submit"
-                  disabled={!input.trim() || isSending}
+                  disabled={
+                    (!input.trim() &&
+                      !(completedForm && !completedFormReview)) ||
+                    isSending
+                  }
                   aria-label="Send question"
                   className="p-2.5 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942]"
                 >
                   <Send className="w-4 h-4" />
                 </button>
               </div>
+              <p className="text-[11px] leading-relaxed text-slate-500">
+                {copy.helperUploadDisclosure}
+              </p>
               {isListening && (
                 <p className="text-xs text-rose-600 font-medium">
                   Microphone active — speak clearly in English, Sinhala, Tamil, or Singlish.
