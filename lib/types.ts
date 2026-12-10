@@ -1,0 +1,62 @@
+export type LanguageCode = 'en' | 'si' | 'ta' | 'singlish';
+
+export interface FormFieldExplanation {
+  fieldName: string;
+  whatToWrite: string;
+  commonMistake: string;
+}
+
+export interface RequiredDocument {
+  id: string;
+  docName: string;
+  whyNeeded: string;
+  isMandatory: boolean;
+}
+
+export interface FormAnalysis {
+  formTitle: string;
+  issuingDepartment: string;
+  plainLanguageSummary: string;
+  estimatedOfficeTime: string;
+  fieldsExplained: FormFieldExplanation[];
+  requiredDocuments: RequiredDocument[];
+}
+
+export type DocumentVerificationStatus =
+  | 'VERIFIED'
+  | 'NEEDS_ATTENTION'
+  | 'WRONG_DOCUMENT';
+
+export interface DocumentVerificationResult {
+  matchedRequirementId: string;
+  status: DocumentVerificationStatus;
+  feedback: string;
+  fileName?: string;
+  previewUrl?: string;
+  verifiedAt?: string;
+}
+
+export interface HelperMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  timestamp: string;
+}
+
+export interface FormPreset {
+  id: 'passport-k35a' | 'nic-renewal' | 'grama-niladhari';
+  code: string;
+  title: string;
+  department: string;
+  shortDescription: string;
+  typicalFeeNote: string;
+  promptContext: string;
+  suggestedQuestions: Record<LanguageCode, string[]>;
+}
+
+export interface ToastItem {
+  id: string;
+  type: 'error' | 'success' | 'info';
+  title: string;
+  message: string;
+}

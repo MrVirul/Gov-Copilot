@@ -1,0 +1,6 @@
+{
+  "name": "RajaSeva — Sri Lankan GovForm Copilot",
+  "description": "AI-powered civic copilot helping Sri Lankan citizens decode government forms, verify supporting documents in English, Sinhala, Tamil, or Singlish, and prepare office-ready checklists.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
