@@ -162,7 +162,7 @@ export default function StepVerification({
     metrics.score >= 85
       ? { label: copy.tierReady, stroke: 'var(--color-status-verified)', textColor: 'text-status-verified' }
       : metrics.score >= 40
-        ? { label: copy.tierPartial, stroke: 'var(--color-accent)', textColor: 'text-status-attention' }
+        ? { label: copy.tierPartial, stroke: 'var(--color-status-attention)', textColor: 'text-status-attention' }
         : { label: copy.tierNot, stroke: 'var(--color-brand)', textColor: 'text-brand' };
 
   const optionalTotal = metrics.totalDocs - metrics.totalMandatory;
@@ -247,21 +247,22 @@ export default function StepVerification({
       />
 
       {/* Readiness dashboard */}
-      <div className="bg-surface border border-border-subtle rounded-2xl shadow-card p-6 sm:p-7 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-strong">
+      <div className="bg-surface border border-border-subtle rounded-[3px] shadow-card overflow-hidden">
+        <div className="bg-[#efefef] border-b border-[#dcdcdc] px-5 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div className="space-y-0.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0178ba]">
               {copy.step3Label}
             </p>
             <h2
               id="step3-heading"
-              className="text-2xl font-extrabold text-brand tracking-tight"
+              className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-[#015989]"
             >
               {copy.verificationHeading}
             </h2>
           </div>
         </div>
 
+        <div className="p-5 sm:p-7 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           {/* Circular gauge */}
           <div className="md:col-span-4 flex flex-col items-center gap-2">
@@ -297,7 +298,7 @@ export default function StepVerification({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-3xl font-extrabold text-brand tabular-nums font-display">
+                <span className="text-3xl font-bold text-[#015989] tabular-nums font-display">
                   {metrics.score}
                   <span className="text-lg">%</span>
                 </span>
@@ -315,9 +316,9 @@ export default function StepVerification({
             </p>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-surface-sunken ring-1 ring-border-subtle p-4">
+              <div className="rounded-[3px] bg-[#efefef] border border-[#dcdcdc] p-4">
                 <p className="text-xs text-ink-muted">{copy.mandatoryLabel}</p>
-                <p className="mt-1 font-display text-2xl font-bold text-brand tabular-nums">
+                <p className="mt-1 font-display text-2xl font-bold text-[#015989] tabular-nums">
                   {metrics.verifiedMandatory}
                   <span className="text-base text-ink-subtle font-medium">
                     {' '}
@@ -325,9 +326,9 @@ export default function StepVerification({
                   </span>
                 </p>
               </div>
-              <div className="rounded-xl bg-surface-sunken ring-1 ring-border-subtle p-4">
+              <div className="rounded-[3px] bg-[#efefef] border border-[#dcdcdc] p-4">
                 <p className="text-xs text-ink-muted">{copy.optionalLabel}</p>
-                <p className="mt-1 font-display text-2xl font-bold text-brand tabular-nums">
+                <p className="mt-1 font-display text-2xl font-bold text-[#015989] tabular-nums">
                   {optionalVerified}
                   <span className="text-base text-ink-subtle font-medium">
                     {' '}
@@ -340,7 +341,7 @@ export default function StepVerification({
             <button
               type="button"
               onClick={onOpenChecklistModal}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-12 px-6 text-sm font-bold text-[#071A33] bg-amber-400 hover:bg-amber-300 active:scale-[0.98] rounded-full shadow-[0_2px_12px_rgb(245_158_11/0.35)] transition whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 px-6 text-sm font-semibold text-white bg-[#FF6B35] hover:bg-[#e55824] active:bg-[#cc4a1b] rounded-[3px] transition whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba] focus-visible:ring-offset-2"
             >
               <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{copy.printChecklistBtn}</span>
@@ -364,23 +365,23 @@ export default function StepVerification({
               setIsDraggingGeneral(false);
               void handleSelectedFiles(e.dataTransfer.files, undefined);
             }}
-            className={`w-full rounded-xl border-2 border-dashed p-5 transition-all flex flex-col sm:flex-row items-center justify-between gap-4 text-left disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`w-full rounded-[3px] border-2 border-dashed p-5 transition-colors flex flex-col sm:flex-row items-center justify-between gap-4 text-left disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba] ${
               isDraggingGeneral
-                ? 'border-accent bg-accent-soft/60 shadow-[0_0_0_6px_rgb(217_119_6/0.12)]'
-                : 'border-border-strong bg-surface-sunken/60 hover:border-brand hover:bg-surface-sunken'
+                ? 'border-[#0178ba] bg-[#e6f3fa]'
+                : 'border-[#cccccc] bg-[#fafafa] hover:border-[#015989] hover:bg-[#f2f8fc]'
             }`}
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-full bg-brand/10 text-brand flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-[3px] bg-[#015989] text-white flex items-center justify-center shrink-0">
                 {oodValidatingTargetId === '__auto__' ||
                 verifyingTargetId === '__auto__' ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-accent" aria-hidden="true" />
+                  <Loader2 className="w-5 h-5 animate-spin text-[#7accfc]" aria-hidden="true" />
                 ) : (
                   <Upload className="w-5 h-5" aria-hidden="true" />
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-brand">
+                <p className="text-sm font-bold text-[#015989]">
                   {oodValidatingTargetId === '__auto__'
                     ? 'Verifying document relevance...'
                     : verifyingTargetId === '__auto__'
@@ -390,17 +391,17 @@ export default function StepVerification({
                 <p className="text-xs text-ink-muted mt-0.5">{copy.autoMatchDropHint}</p>
               </div>
             </div>
-            <span className="px-4 py-2 text-xs font-semibold text-brand bg-surface ring-1 ring-border-strong rounded-full whitespace-nowrap shrink-0">
+            <span className="px-4 py-2 text-xs font-semibold text-[#015989] bg-white border border-[#015989] rounded-[3px] whitespace-nowrap shrink-0">
               {copy.selectPhotoPdf}
             </span>
           </button>
 
           {/* Sample document sandbox */}
-          <div className="rounded-xl border border-dashed border-border-strong bg-surface-sunken/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="rounded-[3px] border border-dashed border-[#cccccc] bg-[#efefef]/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted shrink-0">
-              <FlaskConical className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+              <FlaskConical className="w-3.5 h-3.5 text-[#0178ba]" aria-hidden="true" />
               {copy.tryWithSamples}
-              <span className="px-1.5 py-0.5 rounded bg-surface ring-1 ring-border-subtle text-[10px] font-mono uppercase text-ink-subtle">
+              <span className="px-1.5 py-0.5 rounded-[3px] bg-white border border-[#dcdcdc] text-[10px] font-mono uppercase text-ink-subtle">
                 {copy.demoTag}
               </span>
             </span>
@@ -417,7 +418,7 @@ export default function StepVerification({
                   type="button"
                   disabled={isVerifyingAny}
                   onClick={() => void handleRunSample(kind)}
-                  className="inline-flex items-center min-h-11 px-4 text-xs font-medium text-ink-muted bg-surface ring-1 ring-border-subtle hover:ring-accent hover:text-brand rounded-full transition disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="inline-flex items-center min-h-10 px-3.5 text-xs font-semibold text-[#015989] bg-white border border-[#cccccc] hover:bg-[#005180] hover:text-[#7accfc] hover:border-[#005180] rounded-[3px] transition disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]"
                 >
                   {label}
                 </button>
@@ -430,7 +431,7 @@ export default function StepVerification({
         {unmatchedAlert && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 p-4 flex items-start justify-between gap-4"
+            className="rounded-[3px] border border-rose-300 bg-rose-50 p-4 flex items-start justify-between gap-4"
           >
             <div className="flex items-start gap-3 min-w-0">
               <XCircle className="w-5 h-5 text-status-wrong mt-0.5 shrink-0" aria-hidden="true" />
@@ -448,12 +449,13 @@ export default function StepVerification({
               type="button"
               onClick={onDismissUnmatched}
               aria-label={copy.dismissMismatch}
-              className="flex items-center justify-center w-9 h-9 text-rose-600 hover:text-rose-900 hover:bg-rose-100 rounded-full cursor-pointer"
+              className="flex items-center justify-center w-9 h-9 text-rose-600 hover:text-rose-900 hover:bg-rose-100 rounded-[3px] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         )}
+        </div>
       </div>
 
       {/* Cross-Document Consistency Alert / Consistent Badge */}
@@ -593,7 +595,7 @@ export default function StepVerification({
           return (
             <li
               key={doc.id}
-              className={`relative bg-surface border rounded-2xl shadow-card overflow-hidden transition-colors ${meta.card}`}
+              className={`relative bg-surface border rounded-[3px] shadow-card overflow-hidden transition-colors ${meta.card}`}
             >
               <span className={`absolute left-0 inset-y-0 w-1 ${meta.bar}`} aria-hidden="true" />
               {state === 'verifying' && (
@@ -608,7 +610,7 @@ export default function StepVerification({
                   <div className="space-y-2 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold ring-1 ${meta.badge} ${meta.text}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[3px] font-semibold ring-1 ${meta.badge} ${meta.text}`}
                       >
                         <StatusIcon
                           className={`w-3.5 h-3.5 shrink-0 ${state === 'verifying' ? 'animate-spin' : ''}`}
@@ -617,17 +619,17 @@ export default function StepVerification({
                         <span>{meta.label}</span>
                       </span>
                       <span
-                        className={`px-2 py-1 rounded-full text-[11px] font-medium ${
+                        className={`px-2 py-0.5 rounded-[3px] text-[11px] font-semibold ${
                           doc.isMandatory
-                            ? 'bg-brand text-white'
-                            : 'bg-surface-sunken text-ink-muted ring-1 ring-border-subtle'
+                            ? 'bg-[#015989] text-white'
+                            : 'bg-[#efefef] text-ink-muted ring-1 ring-[#cccccc]'
                         }`}
                       >
                         {doc.isMandatory ? copy.mandatoryLabel : copy.optionalLabel}
                       </span>
                     </div>
 
-                    <h3 className="text-base font-semibold text-brand">{doc.docName}</h3>
+                    <h3 className="text-base font-bold text-[#015989]">{doc.docName}</h3>
                     <p className="text-sm text-ink-muted leading-relaxed">{doc.whyNeeded}</p>
                   </div>
 
@@ -638,7 +640,7 @@ export default function StepVerification({
                         disabled={isVerifyingAny}
                         onClick={() => onRemoveVerification(doc.id)}
                         aria-label={fmt(copy.removePhoto, { name: doc.docName })}
-                        className="flex items-center justify-center w-11 h-11 text-ink-subtle hover:text-status-wrong hover:bg-rose-50 rounded-full transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className="flex items-center justify-center w-10 h-10 text-ink-subtle hover:text-status-wrong hover:bg-rose-50 rounded-[3px] transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -650,7 +652,7 @@ export default function StepVerification({
                       disabled={isVerifyingAny}
                       onClick={() => openRowPicker(doc.id, true)}
                       aria-label={fmt(copy.takePhoto, { name: doc.docName })}
-                      className="md:hidden flex items-center justify-center w-11 h-11 text-white bg-accent hover:bg-accent-strong rounded-full shadow-card transition disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                      className="md:hidden flex items-center justify-center w-10 h-10 text-white bg-[#0178ba] hover:bg-[#015989] rounded-[3px] shadow-card transition disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#015989]"
                     >
                       <Camera className="w-5 h-5" aria-hidden="true" />
                     </button>
@@ -659,10 +661,10 @@ export default function StepVerification({
                       type="button"
                       disabled={isVerifyingAny}
                       onClick={() => openRowPicker(doc.id, false)}
-                      className={`inline-flex items-center gap-2 min-h-11 px-4 text-sm font-semibold rounded-full ring-1 transition whitespace-nowrap disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      className={`inline-flex items-center gap-2 min-h-10 px-4 text-sm font-semibold rounded-[3px] border transition whitespace-nowrap disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba] ${
                         result
-                          ? 'bg-surface text-ink-muted ring-border-strong hover:bg-surface-sunken'
-                          : 'bg-brand text-white ring-brand hover:bg-brand-soft'
+                          ? 'bg-white text-[#464646] border-[#cccccc] hover:bg-[#efefef]'
+                          : 'bg-[#015989] text-white border-[#015989] hover:bg-[#005180]'
                       }`}
                     >
                       {isValidatingRow ? (

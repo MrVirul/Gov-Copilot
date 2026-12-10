@@ -71,10 +71,10 @@ export default function ToastStack({
               exit={{ opacity: 0, x: 40, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 420, damping: 32 }}
               role={toast.type === 'error' ? 'alert' : 'status'}
-              className={`pointer-events-auto relative overflow-hidden flex items-start gap-3 p-4 rounded-2xl border bg-surface shadow-elevated ${tone.border}`}
+              className={`pointer-events-auto relative overflow-hidden flex items-start gap-3 p-4 rounded-[3px] border bg-white shadow-elevated ${tone.border}`}
             >
               <span
-                className={`flex items-center justify-center w-8 h-8 rounded-full shrink-0 ${tone.iconBg}`}
+                className={`flex items-center justify-center w-8 h-8 rounded-[3px] shrink-0 ${tone.iconBg}`}
               >
                 <Icon className={`w-4.5 h-4.5 ${tone.iconColor}`} aria-hidden="true" />
               </span>

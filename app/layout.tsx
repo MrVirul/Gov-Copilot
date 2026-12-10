@@ -1,33 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import {
-  Fraunces,
   IBM_Plex_Mono,
   Noto_Sans_Sinhala,
   Noto_Sans_Tamil,
-  Plus_Jakarta_Sans,
-  Public_Sans,
+  Open_Sans,
 } from 'next/font/google';
 import './globals.css';
 
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  display: 'swap',
-  variable: '--font-fraunces',
-});
-
-const publicSans = Public_Sans({
+const openSans = Open_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   display: 'swap',
-  variable: '--font-public-sans',
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  display: 'swap',
-  variable: '--font-jakarta',
+  variable: '--font-open-sans',
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -52,33 +36,31 @@ const notoTamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
-  title: 'Gov-Copilot — Sri Lankan GovForm Copilot',
+  title: 'Gov-Copilot — Smart Gateway to Sri Lankan Government Forms',
   description:
     'Decode Sri Lankan government forms, verify supporting documents before visiting a government office, and generate an office-ready checklist in English, Sinhala, or Tamil.',
   openGraph: {
-    title: 'Gov-Copilot — Sri Lankan GovForm Copilot',
+    title: 'Gov-Copilot — Smart Gateway to Sri Lankan Government Forms',
     description:
       'Decode Sri Lankan government forms, verify supporting documents, and generate an office-ready checklist in English, Sinhala, or Tamil.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Gov-Copilot — Sri Lankan GovForm Copilot',
+    title: 'Gov-Copilot — Smart Gateway to Sri Lankan Government Forms',
     description:
       'Decode Sri Lankan government forms, verify supporting documents, and generate an office-ready checklist.',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0B2545',
+  themeColor: '#015989',
   width: 'device-width',
   initialScale: 1,
 };
 
 const fontVars = [
-  fraunces.variable,
-  publicSans.variable,
-  jakarta.variable,
+  openSans.variable,
   plexMono.variable,
   notoSinhala.variable,
   notoTamil.variable,

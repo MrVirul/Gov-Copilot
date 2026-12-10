@@ -107,38 +107,38 @@ export default function StepBreakdown({
         isReanalyzing ? 'opacity-60 pointer-events-none' : 'opacity-100'
       }`}
     >
-      {/* Form Overview — two-zone official card */}
-      <div className="bg-surface border border-border-subtle rounded-2xl shadow-card overflow-hidden">
-        {/* Zone 1: official metadata header */}
-        <div className="bg-brand text-white px-6 sm:px-7 py-5 flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div className="space-y-2.5 min-w-0">
+      {/* Form Overview — GOV.LK official institutional card */}
+      <div className="bg-surface border border-border-subtle rounded-[3px] shadow-card overflow-hidden">
+        {/* Zone 1: GOV.LK cerulean banner header */}
+        <div className="bg-[#0178ba] text-white px-5 sm:px-7 py-5 flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 ring-1 ring-white/15 text-xs font-medium">
-                <Building2 className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#015989] border border-white/20 text-xs font-medium">
+                <Building2 className="w-3.5 h-3.5 text-[#7accfc]" aria-hidden="true" />
                 <span className="truncate">{analysis.issuingDepartment}</span>
               </span>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#e9ecef]">
                 {copy.step2Label}
               </span>
             </div>
             <h2
               id="step2-heading"
-              className="text-2xl sm:text-3xl font-extrabold tracking-tight text-balance leading-tight"
+              className="text-2xl sm:text-[28px] font-bold tracking-tight text-balance leading-tight"
             >
               {analysis.formTitle}
             </h2>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             {speechSupported && (
               <button
                 type="button"
                 onClick={handleToggleSpeak}
                 aria-pressed={isSpeaking}
-                className={`inline-flex items-center gap-2.5 min-h-11 px-4 text-sm font-semibold rounded-full transition active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                className={`inline-flex items-center gap-2 min-h-10 px-4 text-sm font-semibold rounded-[3px] transition whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   isSpeaking
-                    ? 'bg-amber-400 text-[#071A33] shadow-elevated'
-                    : 'bg-white text-brand hover:bg-amber-50'
+                    ? 'bg-[#7accfc] text-[#033f61]'
+                    : 'bg-white text-[#015989] hover:bg-[#e6f3fa]'
                 }`}
               >
                 {isSpeaking ? (
@@ -147,7 +147,7 @@ export default function StepBreakdown({
                       {[0, 1, 2, 3].map((b) => (
                         <motion.span
                           key={b}
-                          className="w-0.5 rounded-full bg-[#071A33]"
+                          className="w-0.5 rounded-full bg-[#033f61]"
                           animate={{ height: ['30%', '100%', '45%', '85%', '30%'] }}
                           transition={{
                             duration: 1.1,
@@ -174,7 +174,7 @@ export default function StepBreakdown({
             <button
               type="button"
               onClick={onSwitchForm}
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 text-sm font-medium text-white bg-white/10 hover:bg-white/20 ring-1 ring-white/15 rounded-full transition whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center gap-1.5 min-h-10 px-4 text-sm font-semibold text-white bg-[#015989] hover:bg-[#005180] border border-white/20 rounded-[3px] transition whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{copy.startOverBtn}</span>
@@ -183,33 +183,33 @@ export default function StepBreakdown({
         </div>
 
         {/* Zone 2: summary + key metrics */}
-        <div className="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#015989]">
               {copy.summaryHeading}
             </h3>
-            <p className="text-base text-ink leading-relaxed">
+            <p className="text-[15px] text-ink leading-relaxed">
               {analysis.plainLanguageSummary}
             </p>
           </div>
 
           <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
-            <div className="rounded-xl bg-accent-soft/60 ring-1 ring-accent/20 p-4 flex items-start gap-3 sm:col-span-3 lg:col-span-1">
-              <Clock className="w-5 h-5 text-accent-strong mt-0.5 shrink-0" aria-hidden="true" />
+            <div className="rounded-[3px] bg-[#e6f3fa] border border-[#0178ba]/25 p-4 flex items-start gap-3 sm:col-span-3 lg:col-span-1">
+              <Clock className="w-5 h-5 text-[#015989] mt-0.5 shrink-0" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-xs text-ink-muted">{copy.officeTimeLabel}</p>
-                <p className="text-sm font-semibold text-brand font-mono tabular-nums mt-0.5">
+                <p className="text-sm font-bold text-[#015989] font-mono tabular-nums mt-0.5">
                   {analysis.estimatedOfficeTime}
                 </p>
               </div>
             </div>
-            <div className="rounded-xl bg-surface-sunken ring-1 ring-border-subtle p-3 sm:col-span-3 flex items-center gap-2 text-xs text-ink-muted font-mono tabular-nums lg:col-span-1">
-              <span className="font-bold text-brand text-base">
+            <div className="rounded-[3px] bg-[#efefef] border border-[#dcdcdc] p-3 sm:col-span-3 flex items-center gap-2 text-xs text-ink-muted font-mono tabular-nums lg:col-span-1">
+              <span className="font-bold text-[#015989] text-base">
                 {analysis.fieldsExplained.length}
               </span>
               <span>{copy.trickyCount}</span>
               <span aria-hidden="true">·</span>
-              <span className="font-bold text-brand text-base">
+              <span className="font-bold text-[#015989] text-base">
                 {analysis.requiredDocuments.length}
               </span>
               <span>{copy.docsCount}</span>
@@ -219,74 +219,80 @@ export default function StepBreakdown({
       </div>
 
       {/* Tricky Fields Explained */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="bg-surface border border-border-subtle rounded-[3px] overflow-hidden">
+        <div className="bg-[#efefef] border-b border-[#dcdcdc] px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-xl font-bold text-brand">{copy.trickyFieldsHeading}</h3>
-            <p className="text-sm text-ink-muted mt-0.5">
+            <h3 className="font-display text-[17px] sm:text-[19px] font-bold uppercase tracking-wide text-[#015989]">
+              {copy.trickyFieldsHeading}
+            </h3>
+            <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
               {copy.trickyFieldsSub}
             </p>
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search
-              className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
+          <div className="relative w-full sm:w-72 flex items-center">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={copy.searchFieldsPlaceholder}
               aria-label={copy.searchFieldsPlaceholder}
-              className="w-full min-h-11 pl-10 pr-3 text-sm bg-surface border border-border-subtle rounded-full text-ink placeholder:text-slate-500 shadow-card focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+              className="w-full min-h-10 pl-3 pr-10 text-sm bg-white border border-[#cccccc] rounded-[3px] text-ink placeholder:text-[#68a3cf] placeholder:italic focus:outline-none focus:ring-2 focus:ring-[#0178ba]/40 focus:border-[#0178ba]"
             />
+            <span
+              className="pointer-events-none absolute right-0 inset-y-0 w-9 bg-[#464646] text-white rounded-r-[3px] flex items-center justify-center"
+              aria-hidden="true"
+            >
+              <Search className="w-4 h-4" />
+            </span>
           </div>
         </div>
 
-        {filteredFields.length === 0 ? (
-          <div className="bg-surface border border-border-subtle rounded-2xl p-8 text-center text-sm text-ink-muted">
-            {fmt(copy.noFieldsMatch, { q: searchQuery })}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredFields.map((field, idx) => (
-              <article
-                key={`${field.fieldName}-${idx}`}
-                className="bg-surface border border-border-subtle rounded-2xl shadow-card overflow-hidden flex flex-col transition hover:shadow-elevated"
-              >
-                <header className="px-5 pt-5 pb-3 flex items-start gap-3">
-                  <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-brand text-white font-mono text-xs font-semibold shrink-0">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <h4 className="text-base font-semibold text-brand leading-snug pt-1">
-                    {field.fieldName}
-                  </h4>
-                </header>
+        <div className="p-5 sm:p-6">
+          {filteredFields.length === 0 ? (
+            <div className="bg-[#fafafa] border border-[#dcdcdc] rounded-[3px] p-8 text-center text-sm text-ink-muted">
+              {fmt(copy.noFieldsMatch, { q: searchQuery })}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredFields.map((field, idx) => (
+                <article
+                  key={`${field.fieldName}-${idx}`}
+                  className="bg-white border border-[#dcdcdc] rounded-[3px] shadow-card overflow-hidden flex flex-col transition hover:border-[#0178ba]"
+                >
+                  <header className="px-4 pt-4 pb-3 flex items-start gap-3 border-b border-[#ededed] bg-[#fafafa]">
+                    <span className="flex items-center justify-center w-7 h-7 rounded-[3px] bg-[#015989] text-white font-mono text-xs font-bold shrink-0">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <h4 className="text-[15px] font-bold text-[#015989] leading-snug pt-0.5">
+                      {field.fieldName}
+                    </h4>
+                  </header>
 
-                <div className="px-5 pb-4 flex-1">
-                  <div className="rounded-xl bg-emerald-50/80 ring-1 ring-emerald-200/70 border-l-4 border-status-verified p-3.5 space-y-1">
-                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-status-verified">
-                      <PenLine className="w-3.5 h-3.5" aria-hidden="true" />
-                      {copy.whatToWrite}
-                    </p>
-                    <p className="text-sm text-ink leading-relaxed">{field.whatToWrite}</p>
+                  <div className="px-4 pt-4 pb-3 flex-1">
+                    <div className="rounded-[3px] bg-emerald-50/80 border border-emerald-200 border-l-4 border-l-status-verified p-3 space-y-1">
+                      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-status-verified">
+                        <PenLine className="w-3.5 h-3.5" aria-hidden="true" />
+                        {copy.whatToWrite}
+                      </p>
+                      <p className="text-sm text-ink leading-relaxed">{field.whatToWrite}</p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="px-5 pb-5">
-                  <div className="rounded-xl bg-amber-50 ring-1 ring-amber-200/80 border-l-4 border-accent p-3.5 space-y-1">
-                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent-strong">
-                      <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-                      {copy.commonMistake}
-                    </p>
-                    <p className="text-sm text-ink leading-relaxed">{field.commonMistake}</p>
+                  <div className="px-4 pb-4">
+                    <div className="rounded-[3px] bg-amber-50 border border-amber-200 border-l-4 border-l-status-attention p-3 space-y-1">
+                      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-status-attention">
+                        <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                        {copy.commonMistake}
+                      </p>
+                      <p className="text-sm text-ink leading-relaxed">{field.commonMistake}</p>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
