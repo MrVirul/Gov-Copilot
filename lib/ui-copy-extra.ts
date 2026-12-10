@@ -106,6 +106,8 @@ export interface ExtraCopy {
   readyForCounter: string;
   counterReviewRequired: string;
   counterQrDescription: string;
+  wipeSessionData: string;
+  wipeSessionTooltip: string;
 }
 
 export function fmt(template: string, vars: Record<string, string | number>): string {
@@ -220,6 +222,9 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
     readyForCounter: 'Ready for counter',
     counterReviewRequired: 'Review required',
     counterQrDescription: 'QR contains checklist totals only; no personal information.',
+    wipeSessionData: 'Wipe session data',
+    wipeSessionTooltip:
+      'No database is used; this page holds session data in memory. Uploads are sent to Google Gemini for processing, not stored by Gov-Copilot. Wiping clears this page and aborts its pending browser requests, but cannot retract data already sent.',
   },
   si: {
     closeLabel: 'වසන්න',
@@ -325,6 +330,9 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
     readyForCounter: 'කවුන්ටරයට සූදානම්',
     counterReviewRequired: 'තවදුරටත් පරීක්ෂා කළ යුතුයි',
     counterQrDescription: 'QR කේතයේ ඇත්තේ ලැයිස්තු එකතුව පමණි; පුද්ගලික තොරතුරු නැත.',
+    wipeSessionData: 'සැසියේ දත්ත මකන්න',
+    wipeSessionTooltip:
+      'දත්ත සමුදායක් භාවිතා නොවේ; මෙම පිටුවේ සැසි දත්ත මතකයේ පවතී. ගොනු Google Gemini වෙත සැකසීම සඳහා යවනු ලබන අතර Gov-Copilot මගින් ගබඩා නොකෙරේ. මැකීමෙන් මෙම පිටුවේ දත්ත ඉවත් කර එහි පොරොත්තු බ්‍රවුසර ඉල්ලීම් නවත්වයි; දැනටමත් යැවූ දත්ත ආපසු ගත නොහැක.',
   },
   ta: {
     closeLabel: 'மூடு',
@@ -430,5 +438,8 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
     readyForCounter: 'கவுண்டருக்குத் தயார்',
     counterReviewRequired: 'மீண்டும் சரிபார்க்கவும்',
     counterQrDescription: 'QR-இல் பட்டியல் எண்ணிக்கைகள் மட்டுமே உள்ளன; தனிப்பட்ட தகவல் இல்லை.',
+    wipeSessionData: 'அமர்வு தரவை அழிக்கவும்',
+    wipeSessionTooltip:
+      'தரவுத்தளம் பயன்படுத்தப்படவில்லை; இந்தப் பக்கத்தின் அமர்வு தரவு நினைவகத்தில் இருக்கும். பதிவேற்றங்கள் Google Gemini-க்கு செயலாக்கத்திற்காக அனுப்பப்படும்; Gov-Copilot அவற்றைச் சேமிக்காது. அழிப்பது இந்தப் பக்கத் தரவை நீக்கி அதன் நிலுவையிலுள்ள உலாவி கோரிக்கைகளை நிறுத்தும்; ஏற்கனவே அனுப்பிய தரவைத் திரும்பப் பெற முடியாது.',
   },
 };

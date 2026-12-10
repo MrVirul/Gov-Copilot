@@ -58,6 +58,7 @@ interface HelperDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   language: LanguageCode;
+  sessionSignal: AbortSignal;
   analysis: FormAnalysis | null;
   activePresetId: FormPreset['id'] | null;
   verifications: Record<string, DocumentVerificationResult>;
@@ -88,6 +89,7 @@ export default function HelperDrawer({
   isOpen,
   onClose,
   language,
+  sessionSignal,
   analysis,
   activePresetId,
   verifications,
@@ -257,6 +259,7 @@ export default function HelperDrawer({
       const res = await fetch('/api/ask-helper', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: sessionSignal,
         body: JSON.stringify({
           question: questionText,
           language,
@@ -285,6 +288,7 @@ export default function HelperDrawer({
         reviewSummary?: string;
         error?: string;
       };
+      if (sessionSignal.aborted) return;
       if (!res.ok || !data.answer) {
         throw new Error(data.error || 'Could not get a response from Gov-Copilot.');
       }
@@ -317,6 +321,7 @@ export default function HelperDrawer({
             : null,
       });
     } catch (err) {
+      if (sessionSignal.aborted) return;
       onNotifyError(
         copy.helperFailTitle,
         err instanceof Error ? err.message : 'Please try again in a moment.'

@@ -1,6 +1,6 @@
 'use client';
 
-import { Landmark, Loader2, MessageSquareText } from 'lucide-react';
+import { Landmark, Loader2, MessageSquareText, Trash2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { LANGUAGE_OPTIONS, UI_COPY } from '@/lib/presets';
 import type { LanguageCode } from '@/lib/types';
@@ -9,6 +9,7 @@ interface HeaderProps {
   language: LanguageCode;
   onLanguageChange: (lang: LanguageCode) => void;
   onOpenHelper: () => void;
+  onWipeSessionData: () => void;
   isReanalyzingLanguage: boolean;
 }
 
@@ -64,6 +65,7 @@ export default function Header({
   language,
   onLanguageChange,
   onOpenHelper,
+  onWipeSessionData,
   isReanalyzingLanguage,
 }: HeaderProps) {
   const copy = UI_COPY[language];
@@ -100,15 +102,37 @@ export default function Header({
             />
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenHelper}
-            className="inline-flex items-center gap-2 min-h-10 px-4 text-xs sm:text-sm font-semibold text-[#071A33] bg-amber-400 hover:bg-amber-300 active:bg-amber-500 rounded-md transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#071A33]"
-          >
-            <MessageSquareText className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">{copy.askHelper}</span>
-            <span className="sm:hidden">{copy.helperShort}</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="relative group">
+              <button
+                type="button"
+                onClick={onWipeSessionData}
+                title={copy.wipeSessionTooltip}
+                aria-label={copy.wipeSessionData}
+                aria-describedby="wipe-session-tooltip"
+                className="inline-flex items-center justify-center gap-1.5 min-h-10 px-2.5 lg:px-3 text-xs font-semibold text-slate-100 hover:text-white hover:bg-white/10 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="hidden lg:inline">{copy.wipeSessionData}</span>
+              </button>
+              <span
+                id="wipe-session-tooltip"
+                role="tooltip"
+                className="pointer-events-none absolute right-0 top-full z-50 mt-2 hidden w-64 sm:w-72 rounded-lg border border-white/15 bg-[#071A33] p-3 text-left text-xs font-normal leading-relaxed text-white shadow-elevated group-hover:block group-focus-within:block"
+              >
+                {copy.wipeSessionTooltip}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenHelper}
+              className="inline-flex items-center gap-2 min-h-10 px-4 text-xs sm:text-sm font-semibold text-[#071A33] bg-amber-400 hover:bg-amber-300 active:bg-amber-500 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#071A33]"
+            >
+              <MessageSquareText className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">{copy.askHelper}</span>
+              <span className="sm:hidden">{copy.helperShort}</span>
+            </button>
+          </div>
         </div>
 
         {/* Mobile compact sub-row */}
