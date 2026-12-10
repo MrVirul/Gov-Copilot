@@ -506,9 +506,9 @@ export default function GovCopilotApp() {
             </div>
 
             {/* Compact Contextual Helper Prompt Bar */}
-            <div className="bg-[#0F2942] text-white rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-brand text-white rounded-3xl p-6 sm:p-7 shadow-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-white/10">
               <div className="space-y-1">
-                <h3 className="text-base font-semibold">
+                <h3 className="text-base sm:text-lg font-bold tracking-tight">
                   {copy.helperCtaTitle}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300">
@@ -518,7 +518,7 @@ export default function GovCopilotApp() {
               <button
                 type="button"
                 onClick={() => setIsHelperOpen(true)}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#D97706] hover:bg-[#B45309] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex items-center justify-center gap-2 min-h-11 px-5 text-sm font-bold text-[#071A33] bg-amber-400 hover:bg-amber-300 active:scale-[0.98] rounded-full shadow-[0_2px_12px_rgb(245_158_11/0.35)] transition whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <MessageSquareText className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{copy.askHelper}</span>
@@ -529,12 +529,10 @@ export default function GovCopilotApp() {
       </main>
 
       {/* Quiet Institutional Footer */}
-      <footer className="no-print border-t border-slate-200 bg-white mt-auto">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
-          <p>
-            {copy.footerNote}
-          </p>
-          <p>{copy.footerStorage}</p>
+      <footer className="no-print border-t border-border-subtle bg-surface mt-auto">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-ink-subtle">
+          <p>{copy.footerNote}</p>
+          <p className="font-mono text-[11px]">{copy.footerStorage}</p>
         </div>
       </footer>
 
