@@ -188,16 +188,21 @@ export default function GovCopilotApp() {
       setActivePresetId(null);
       setIsValidatingOodForm(true);
 
-      let oodResult: OodValidationResult;
+      let oodResult: OodValidationResult | null = null;
       try {
         oodResult = await runOodValidation(file, 'GOV_FORM');
       } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (msg.toLowerCase().includes('rate limit') || msg.includes('429')) {
+          // Fail open on rate-limit spikes so citizens are never blocked by the pre-check
+          await runFormAnalysis({ lang: language, file });
+          return;
+        }
         pushToast(
           'error',
           'Document validation failed',
-          err instanceof Error
-            ? err.message
-            : 'Network error while verifying document relevance. Please try again.'
+          msg ||
+            'Network error while verifying document relevance. Please try again.'
         );
         return;
       } finally {
@@ -356,16 +361,21 @@ export default function GovCopilotApp() {
     setOodValidatingTargetId(targetRequirementId ?? '__auto__');
     setUnmatchedAlert(null);
 
-    let oodResult: OodValidationResult;
+    let oodResult: OodValidationResult | null = null;
     try {
       oodResult = await runOodValidation(file, 'SUPPORTING_DOC');
     } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.toLowerCase().includes('rate limit') || msg.includes('429')) {
+        // Fail open on rate-limit spikes so document verification continues smoothly
+        await executeVerifyFile(file, targetRequirementId);
+        return;
+      }
       pushToast(
         'error',
         'Document validation failed',
-        err instanceof Error
-          ? err.message
-          : 'Network error while verifying document relevance. Please try again.'
+        msg ||
+          'Network error while verifying document relevance. Please try again.'
       );
       return;
     } finally {
