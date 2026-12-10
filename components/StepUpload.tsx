@@ -16,6 +16,7 @@ import type { FormPreset, LanguageCode } from '@/lib/types';
 interface StepUploadProps {
   language: LanguageCode;
   isAnalyzing: boolean;
+  isValidatingOod: boolean;
   activePresetId: FormPreset['id'] | null;
   uploadedForm: EncodedFile | null;
   onSelectFile: (file: EncodedFile | null) => void;
@@ -27,6 +28,7 @@ interface StepUploadProps {
 export default function StepUpload({
   language,
   isAnalyzing,
+  isValidatingOod,
   activePresetId,
   uploadedForm,
   onSelectFile,
@@ -37,6 +39,7 @@ export default function StepUpload({
   const copy = UI_COPY[language];
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const isBusy = isAnalyzing || isValidatingOod;
 
   const handleFiles = async (files: FileList | null) => {
     const file = files?.[0];
@@ -135,18 +138,20 @@ export default function StepUpload({
                       {uploadedForm.fileName}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {uploadedForm.mimeType === 'application/pdf'
-                        ? 'PDF Document · Ready for AI breakdown'
-                        : 'Image Form · Ready for AI breakdown'}
+                      {isValidatingOod
+                        ? 'Verifying document relevance...'
+                        : uploadedForm.mimeType === 'application/pdf'
+                          ? 'PDF Document · Ready for AI breakdown'
+                          : 'Image Form · Ready for AI breakdown'}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  disabled={isAnalyzing}
+                  disabled={isBusy}
                   onClick={() => onSelectFile(null)}
                   aria-label="Remove uploaded form"
-                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 rounded-md transition-colors cursor-pointer"
+                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 rounded-md transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -176,9 +181,9 @@ export default function StepUpload({
             {uploadedForm ? (
               <button
                 type="button"
-                disabled={isAnalyzing}
+                disabled={isBusy}
                 onClick={() => fileInputRef.current?.click()}
-                className="text-xs font-medium text-slate-600 hover:text-[#0F2942] underline underline-offset-4 cursor-pointer"
+                className="text-xs font-medium text-slate-600 hover:text-[#0F2942] underline underline-offset-4 disabled:opacity-50 cursor-pointer"
               >
                 Choose another file
               </button>
@@ -190,11 +195,16 @@ export default function StepUpload({
 
             <button
               type="button"
-              disabled={!uploadedForm || isAnalyzing}
+              disabled={!uploadedForm || isBusy}
               onClick={onAnalyzeUploaded}
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0F2942] hover:bg-[#163B5E] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
             >
-              {isAnalyzing && !activePresetId ? (
+              {isValidatingOod ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-[#F59E0B]" aria-hidden="true" />
+                  <span>Verifying document relevance...</span>
+                </>
+              ) : isAnalyzing && !activePresetId ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                   <span>{copy.analyzingButton}</span>
@@ -225,7 +235,7 @@ export default function StepUpload({
                 <button
                   key={preset.id}
                   type="button"
-                  disabled={isAnalyzing}
+                  disabled={isBusy}
                   onClick={() => onAnalyzePreset(preset)}
                   className="group w-full py-4 text-left flex items-start justify-between gap-4 hover:bg-slate-50/90 -mx-2 px-2 rounded-lg transition-colors disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
                 >

@@ -32,6 +32,7 @@ interface StepVerificationProps {
   verifications: Record<string, DocumentVerificationResult>;
   unmatchedAlert: DocumentVerificationResult | null;
   verifyingTargetId: string | null;
+  oodValidatingTargetId: string | null;
   onVerifyFile: (file: EncodedFile, targetRequirementId?: string) => Promise<void>;
   onRemoveVerification: (requirementId: string) => void;
   onDismissUnmatched: () => void;
@@ -92,6 +93,7 @@ export default function StepVerification({
   verifications,
   unmatchedAlert,
   verifyingTargetId,
+  oodValidatingTargetId,
   onVerifyFile,
   onRemoveVerification,
   onDismissUnmatched,
@@ -159,7 +161,8 @@ export default function StepVerification({
     }
   };
 
-  const isVerifyingAny = verifyingTargetId !== null;
+  const isVerifyingAny =
+    verifyingTargetId !== null || oodValidatingTargetId !== null;
 
   return (
     <section aria-labelledby="step3-heading" className="space-y-6">
@@ -271,7 +274,8 @@ export default function StepVerification({
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-10 h-10 rounded-lg bg-[#0F2942]/10 text-[#0F2942] flex items-center justify-center shrink-0">
-                {verifyingTargetId === '__auto__' ? (
+                {oodValidatingTargetId === '__auto__' ||
+                verifyingTargetId === '__auto__' ? (
                   <Loader2 className="w-5 h-5 animate-spin text-[#D97706]" aria-hidden="true" />
                 ) : (
                   <Upload className="w-5 h-5" aria-hidden="true" />
@@ -279,9 +283,11 @@ export default function StepVerification({
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#0F2942]">
-                  {verifyingTargetId === '__auto__'
-                    ? 'Inspecting document photo with Gemini…'
-                    : copy.autoMatchDropTitle}
+                  {oodValidatingTargetId === '__auto__'
+                    ? 'Verifying document relevance...'
+                    : verifyingTargetId === '__auto__'
+                      ? 'Inspecting document photo with Gemini…'
+                      : copy.autoMatchDropTitle}
                 </p>
                 <p className="text-xs text-slate-600 mt-0.5">
                   {copy.autoMatchDropHint}
@@ -357,6 +363,7 @@ export default function StepVerification({
       <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
         {analysis.requiredDocuments.map((doc) => {
           const result = verifications[doc.id];
+          const isValidatingRow = oodValidatingTargetId === doc.id;
           const isCheckingRow = verifyingTargetId === doc.id;
 
           const statusMeta =
@@ -449,7 +456,12 @@ export default function StepVerification({
                         : 'bg-white text-[#0F2942] border-[#0F2942]/30 hover:bg-[#0F2942] hover:text-white'
                     }`}
                   >
-                    {isCheckingRow ? (
+                    {isValidatingRow ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin text-[#D97706]" aria-hidden="true" />
+                        <span>Verifying document relevance...</span>
+                      </>
+                    ) : isCheckingRow ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                         <span>Checking…</span>
