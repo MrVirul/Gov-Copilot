@@ -24,6 +24,7 @@ import type {
   LanguageCode,
   OodValidationMode,
   OodValidationResult,
+  PreviousVerifiedDoc,
   ToastItem,
 } from '@/lib/types';
 
@@ -319,6 +320,28 @@ export default function GovCopilotApp() {
     setUnmatchedAlert(null);
 
     try {
+      const previousVerifiedDocs: PreviousVerifiedDoc[] = Object.entries(
+        verifications
+      )
+        .filter(
+          ([reqId, v]) =>
+            reqId !== targetRequirementId &&
+            v.status !== 'WRONG_DOCUMENT' &&
+            v.observedEntities &&
+            (v.observedEntities.observedName ||
+              v.observedEntities.observedAddress ||
+              v.observedEntities.observedDate)
+        )
+        .map(([reqId, v]) => {
+          const reqDoc = analysis.requiredDocuments.find((d) => d.id === reqId);
+          return {
+            docName: reqDoc?.docName ?? v.fileName ?? reqId,
+            observedName: v.observedEntities?.observedName ?? null,
+            observedAddress: v.observedEntities?.observedAddress ?? null,
+            observedDate: v.observedEntities?.observedDate ?? null,
+          };
+        });
+
       const res = await fetch('/api/verify-document', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -331,6 +354,7 @@ export default function GovCopilotApp() {
           fileData: file.base64Data,
           mimeType: file.mimeType,
           fileName: file.fileName,
+          previousVerifiedDocs,
         }),
       });
 
@@ -347,6 +371,14 @@ export default function GovCopilotApp() {
 
       const enriched: DocumentVerificationResult = {
         ...data,
+        observedEntities: data.observedEntities ?? {
+          observedName: null,
+          observedAddress: null,
+          observedDate: null,
+        },
+        consistencyWarnings: Array.isArray(data.consistencyWarnings)
+          ? data.consistencyWarnings
+          : [],
         fileName: file.fileName,
         previewUrl: file.previewUrl,
         verifiedAt: new Date().toLocaleTimeString([], {
