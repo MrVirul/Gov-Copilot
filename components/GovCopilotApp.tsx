@@ -630,19 +630,19 @@ export default function GovCopilotApp() {
             </div>
 
             {/* Compact Contextual Helper Prompt Bar */}
-            <div className="bg-brand text-white rounded-3xl p-6 sm:p-7 shadow-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-white/10">
+            <div className="bg-[#0178ba] text-white rounded-[3px] p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#015989]">
               <div className="space-y-1">
                 <h3 className="text-base sm:text-lg font-bold tracking-tight">
                   {copy.helperCtaTitle}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-300">
+                <p className="text-xs sm:text-sm text-white/90">
                   {copy.helperCtaSub}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsHelperOpen(true)}
-                className="inline-flex items-center justify-center gap-2 min-h-11 px-5 text-sm font-bold text-[#071A33] bg-amber-400 hover:bg-amber-300 active:scale-[0.98] rounded-full shadow-[0_2px_12px_rgb(245_158_11/0.35)] transition whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex items-center justify-center gap-2 min-h-10 px-5 text-sm font-semibold text-[#015989] bg-white hover:bg-[#e6f3fa] rounded-[3px] transition whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <MessageSquareText className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{copy.askHelper}</span>
@@ -652,11 +652,179 @@ export default function GovCopilotApp() {
         )}
       </main>
 
-      {/* Quiet Institutional Footer */}
-      <footer className="no-print border-t border-border-subtle bg-surface mt-auto">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-ink-subtle">
-          <p>{copy.footerNote}</p>
-          <p className="font-mono text-[11px]">{copy.footerStorage}</p>
+      {/* Official GOV.LK Two-Tier Institutional Footer (#015989 + #033f61) */}
+      <footer className="no-print mt-auto border-t-[3px] border-[#FF6B35]">
+        <div className="bg-[#015989] text-white">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="space-y-2.5">
+              <h3 className="font-display text-lg font-bold uppercase tracking-wide text-white">
+                SRI LANKA
+              </h3>
+              <ul className="space-y-2 text-sm text-white/90">
+                <li>
+                  <a
+                    href="https://www.gov.lk/sri-lanka/country-overview"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Country Overview
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.gov.lk/sri-lanka/government"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Government
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.gov.lk/sri-lanka/constitution"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Constitution
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.gov.lk/sri-lanka/maps-of-sri-lanka"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Maps of Sri Lanka
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="font-display text-lg font-bold uppercase tracking-wide text-white">
+                GOV WEB DIRECTORY
+              </h3>
+              <ul className="space-y-2 text-sm text-white/90">
+                <li>
+                  <a
+                    href="https://www.gov.lk/webdirectory/ministry"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Ministry Websites
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.gov.lk/webdirectory/departments"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Departments Websites
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.gov.lk/webdirectory/provincialcouncils"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Provincial Councils
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.gov.lk/webdirectory/localauthority"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Local Authorities
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="font-display text-lg font-bold uppercase tracking-wide text-white">
+                IMPORTANT LINKS
+              </h3>
+              <ul className="space-y-2 text-sm text-white/90">
+                <li>
+                  <a
+                    href="https://www.presidentsoffice.gov.lk/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Presidential Secretariat
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.pmoffice.gov.lk/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Prime Minister&apos;s Office
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.parliament.lk/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    Parliament
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.gic.gov.lk/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#7accfc] hover:underline"
+                  >
+                    GIC - 1919
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="font-display text-lg font-bold uppercase tracking-wide text-white">
+                GOV-COPILOT
+              </h3>
+              <p className="text-xs leading-relaxed text-white/90">
+                {copy.footerNote}
+              </p>
+              <p className="inline-block font-mono text-[11px] px-2.5 py-1 rounded-[3px] bg-[#033f61] text-[#7accfc] border border-white/15">
+                {copy.footerStorage}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Copyright Strip (#033f61) */}
+        <div className="bg-[#033f61] text-white">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-white/90">
+            <span>Gov-Copilot · Sri Lankan Government Form Assistant</span>
+            <a
+              href="#top"
+              className="text-[#7accfc] hover:text-white font-semibold hover:underline"
+            >
+              Back To Top ↑
+            </a>
+          </div>
         </div>
       </footer>
 

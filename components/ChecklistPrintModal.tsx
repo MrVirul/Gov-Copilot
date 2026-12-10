@@ -157,18 +157,18 @@ export default function ChecklistPrintModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 340, damping: 32 }}
-            className="bg-surface-sunken rounded-2xl shadow-elevated max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden print:max-w-none print:max-h-none print:overflow-visible print:shadow-none print:rounded-none print:bg-white"
+            className="bg-surface-sunken rounded-[3px] shadow-elevated max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden print:max-w-none print:max-h-none print:overflow-visible print:shadow-none print:rounded-none print:bg-white"
           >
             {/* Toolbar (hidden in print) */}
-            <div className="no-print px-4 sm:px-6 py-3.5 bg-brand text-white flex items-center justify-between gap-3">
+            <div className="no-print px-4 sm:px-6 py-3.5 bg-[#015989] text-white flex items-center justify-between gap-3 border-b border-[#033f61]">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Landmark className="w-5 h-5 text-amber-400 shrink-0" aria-hidden="true" />
+                <Landmark className="w-5 h-5 text-[#7accfc] shrink-0" aria-hidden="true" />
                 <h2
                   id="checklist-modal-title"
-                  className="text-base font-semibold truncate font-display"
+                  className="text-base font-bold truncate font-display"
                 >
                   {copy.printTitle}
-                  <span className="hidden sm:inline text-xs font-normal text-slate-200 ml-2">
+                  <span className="hidden sm:inline text-xs font-normal text-[#e9ecef] ml-2">
                     {copy.a4Preview}
                   </span>
                 </h2>
@@ -178,7 +178,7 @@ export default function ChecklistPrintModal({
                 <button
                   type="button"
                   onClick={() => void handleCopy()}
-                  className="inline-flex items-center gap-1.5 min-h-11 px-3 text-xs font-medium text-slate-100 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="inline-flex items-center gap-1.5 min-h-10 px-3 text-xs font-semibold text-white bg-white/10 hover:bg-[#005180] border border-white/20 rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7accfc]"
                 >
                   {copied ? (
                     <>
@@ -196,7 +196,7 @@ export default function ChecklistPrintModal({
                 <button
                   type="button"
                   onClick={handleDownloadTxt}
-                  className="inline-flex items-center gap-1.5 min-h-11 px-3 text-xs font-medium text-slate-100 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="inline-flex items-center gap-1.5 min-h-10 px-3 text-xs font-semibold text-white bg-white/10 hover:bg-[#005180] border border-white/20 rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7accfc]"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{copy.saveTxtBtn}</span>
@@ -205,7 +205,7 @@ export default function ChecklistPrintModal({
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex items-center gap-1.5 min-h-11 px-4 text-xs font-semibold text-white bg-accent hover:bg-accent-strong rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="inline-flex items-center gap-1.5 min-h-10 px-4 text-xs font-bold text-[#015989] bg-white hover:bg-[#e6f3fa] rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7accfc]"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>{copy.printPdfBtn}</span>
@@ -215,7 +215,7 @@ export default function ChecklistPrintModal({
                   type="button"
                   onClick={onClose}
                   aria-label={copy.closeLabel}
-                  className="flex items-center justify-center w-11 h-11 text-slate-200 hover:text-white hover:bg-white/10 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="flex items-center justify-center w-10 h-10 text-white/90 hover:text-white hover:bg-[#005180] rounded-[3px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7accfc]"
                 >
                   <X className="w-4 h-4" />
                 </button>
