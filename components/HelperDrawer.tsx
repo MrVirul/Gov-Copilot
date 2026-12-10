@@ -11,9 +11,14 @@ import {
   VolumeX,
   X,
   MessageSquareText,
+  Sparkles,
+  User,
+  Landmark,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FORM_PRESETS, LANGUAGE_OPTIONS, UI_COPY } from '@/lib/presets';
+import { fmt } from '@/lib/ui-copy-extra';
+import { useFocusTrap } from '@/hooks/use-focus-trap';
 import type {
   DocumentVerificationResult,
   FormAnalysis,
@@ -142,10 +147,7 @@ export default function HelperDrawer({
     const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!SpeechRec) {
-      onNotifyError(
-        'Voice input unavailable',
-        'Your browser does not support Web Speech voice recognition. You can still type your question below.'
-      );
+      onNotifyError(copy.voiceUnavailableTitle, copy.voiceUnavailableMsg);
       return;
     }
 
@@ -166,10 +168,7 @@ export default function HelperDrawer({
     recognition.onerror = (event) => {
       setIsListening(false);
       if (event.error === 'not-allowed') {
-        onNotifyError(
-          'Microphone permission blocked',
-          'Allow microphone access in your browser to ask questions by voice.'
-        );
+        onNotifyError(copy.micBlockedTitle, copy.micBlockedMsg);
       }
     };
 
@@ -253,13 +252,17 @@ export default function HelperDrawer({
       });
     } catch (err) {
       onNotifyError(
-        'Helper could not answer',
+        copy.helperFailTitle,
         err instanceof Error ? err.message : 'Please try again in a moment.'
       );
     } finally {
       setIsSending(false);
     }
   };
+
+
+  const drawerRef = useRef<HTMLElement | null>(null);
+  useFocusTrap(drawerRef, isOpen, handleCloseDrawer);
 
   return (
     <AnimatePresence>
@@ -270,80 +273,91 @@ export default function HelperDrawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: 0.2 }}
             onClick={handleCloseDrawer}
-            className="fixed inset-0 bg-slate-900/35"
+            className="fixed inset-0 bg-brand/40 backdrop-blur-sm"
             aria-hidden="true"
           />
 
           {/* Slide-over panel */}
           <motion.aside
+            ref={drawerRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="helper-drawer-title"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-md bg-white h-full border-l border-slate-200 shadow-2xl flex flex-col"
+            transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+            className="relative z-10 w-full max-w-md bg-canvas h-full border-l border-border-subtle shadow-elevated flex flex-col"
           >
             {/* Header */}
-            <div className="px-5 py-4 bg-[#0F2942] text-white flex items-start justify-between gap-3">
-              <div className="space-y-0.5 min-w-0">
-                <div className="flex items-center gap-2">
-                  <MessageSquareText
-                    className="w-4 h-4 text-[#F59E0B] shrink-0"
-                    aria-hidden="true"
-                  />
+            <div className="px-5 py-4 bg-brand text-white flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 ring-1 ring-white/15 shrink-0">
+                  <MessageSquareText className="w-5 h-5 text-amber-400" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
                   <h2
                     id="helper-drawer-title"
-                    className="text-base font-semibold truncate"
+                    className="text-base font-bold truncate font-display"
                   >
                     {copy.helperTitle}
                   </h2>
+                  <p className="text-xs text-slate-300 leading-snug">
+                    {copy.helperSubtitle}
+                  </p>
                 </div>
-                <p className="text-xs text-slate-300 leading-snug">
-                  {copy.helperSubtitle}
-                </p>
               </div>
               <button
                 type="button"
                 onClick={handleCloseDrawer}
-                aria-label="Close helper drawer"
-                className="p-1.5 text-slate-300 hover:text-white rounded-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                aria-label={copy.closeLabel}
+                className="flex items-center justify-center w-11 h-11 text-slate-200 hover:text-white hover:bg-white/10 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Active Form Context Strip */}
-            <div className="px-5 py-2.5 bg-slate-50 border-b border-slate-200 text-xs text-slate-600 truncate">
-              <span className="font-semibold text-[#0F2942]">Context: </span>
-              {analysis ? analysis.formTitle : 'General Sri Lankan Gov Forms'}
+            <div className="px-5 py-2.5 bg-surface border-b border-border-subtle text-xs text-ink-muted flex items-center gap-2 min-w-0">
+              <span className="shrink-0 px-2 py-0.5 rounded-full bg-accent-soft text-accent-strong font-semibold">
+                {copy.helperContext}
+              </span>
+              <span className="truncate">
+                {analysis ? analysis.formTitle : copy.helperGeneralContext}
+              </span>
             </div>
 
             {/* Conversation List */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+            <div
+              className="flex-1 overflow-y-auto scrollbar-thin p-5 space-y-5"
+              aria-live="polite"
+            >
               {messages.length === 0 ? (
-                <div className="space-y-4 py-2">
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    Ask anything about filling out this form, required stamps,
-                    Grama Niladhari signatures, or supporting documents.
+                <div className="space-y-5 py-2">
+                  <p className="text-sm text-ink-muted leading-relaxed">
+                    {copy.helperIntro}
                   </p>
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold text-slate-500">
-                      Quick questions to try
+                  <div className="space-y-2.5">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+                      <Sparkles className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                      {activePreset ? fmt(copy.helperSuggestedFor, { code: activePreset.code }) : copy.helperQuickTitle}
                     </p>
                     <div className="flex flex-col gap-2">
-                      {suggestions.map((q) => (
-                        <button
+                      {suggestions.map((q, i) => (
+                        <motion.button
                           key={q}
                           type="button"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.08 * i }}
                           onClick={() => void handleSubmit(q)}
-                          className="text-left text-xs sm:text-[13px] px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-amber-50/60 hover:border-[#D97706]/50 text-[#0F2942] transition-colors cursor-pointer"
+                          className="text-left text-[13px] px-4 py-3 rounded-2xl border border-border-subtle bg-surface shadow-card hover:border-accent hover:shadow-elevated text-brand transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         >
                           {q}
-                        </button>
+                        </motion.button>
                       ))}
                     </div>
                   </div>
@@ -353,59 +367,94 @@ export default function HelperDrawer({
                   {messages.map((msg) => {
                     const isUser = msg.role === 'user';
                     return (
-                      <div
+                      <motion.div
                         key={msg.id}
-                        className={`flex flex-col gap-1 ${
-                          isUser ? 'items-end' : 'items-start'
-                        }`}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className={`flex gap-2.5 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
                       >
-                        <div
-                          className={`max-w-[88%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
-                            isUser
-                              ? 'bg-[#0F2942] text-white'
-                              : 'bg-slate-100 text-slate-800 border border-slate-200/80'
+                        <span
+                          className={`mt-5 flex items-center justify-center w-7 h-7 rounded-full shrink-0 ${
+                            isUser ? 'bg-accent text-white' : 'bg-brand text-amber-300'
                           }`}
+                          aria-hidden="true"
                         >
                           {isUser ? (
-                            <p>{msg.text}</p>
+                            <User className="w-3.5 h-3.5" />
                           ) : (
-                            <div className="prose prose-sm prose-slate max-w-none [&>p]:my-1 [&>ul]:my-1.5 [&>ul]:pl-4">
-                              <Markdown>{msg.text}</Markdown>
-                            </div>
+                            <Landmark className="w-3.5 h-3.5" />
                           )}
-                        </div>
+                        </span>
 
-                        <div className="flex items-center gap-2 px-1 text-[11px] text-slate-400 font-mono tabular-nums">
-                          <span>{msg.timestamp}</span>
-                          {!isUser && (
-                            <button
-                              type="button"
-                              onClick={() => handleSpeakMessage(msg)}
-                              aria-label="Read answer aloud"
-                              className="inline-flex items-center gap-1 text-slate-500 hover:text-[#0F2942] cursor-pointer"
-                            >
-                              {speakingMessageId === msg.id ? (
-                                <>
-                                  <VolumeX className="w-3.5 h-3.5 text-[#D97706]" />
-                                  <span>Stop</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Volume2 className="w-3.5 h-3.5" />
-                                  <span>Listen</span>
-                                </>
-                              )}
-                            </button>
-                          )}
+                        <div
+                          className={`flex flex-col gap-1 max-w-[84%] ${
+                            isUser ? 'items-end' : 'items-start'
+                          }`}
+                        >
+                          <span className="px-1 text-[11px] font-semibold text-ink-subtle">
+                            {isUser ? copy.you : 'RajaSeva'}
+                          </span>
+                          <div
+                            className={`px-4 py-3 text-sm leading-relaxed shadow-card ${
+                              isUser
+                                ? 'bg-brand text-white rounded-2xl rounded-tr-md'
+                                : 'bg-surface text-ink border border-border-subtle rounded-2xl rounded-tl-md'
+                            }`}
+                          >
+                            {isUser ? (
+                              <p>{msg.text}</p>
+                            ) : (
+                              <div className="prose prose-sm prose-slate max-w-none [&>p]:my-1 [&>ul]:my-1.5 [&>ul]:pl-4">
+                                <Markdown>{msg.text}</Markdown>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2 px-1 text-[11px] text-ink-subtle font-mono tabular-nums">
+                            <span>{msg.timestamp}</span>
+                            {!isUser && (
+                              <button
+                                type="button"
+                                onClick={() => handleSpeakMessage(msg)}
+                                aria-label={copy.listenBtn}
+                                className="inline-flex items-center gap-1 min-h-11 px-2.5 rounded-full text-ink-muted hover:text-brand hover:bg-surface-sunken cursor-pointer"
+                              >
+                                {speakingMessageId === msg.id ? (
+                                  <>
+                                    <VolumeX className="w-3.5 h-3.5 text-accent" />
+                                    <span>{copy.stopBtn}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Volume2 className="w-3.5 h-3.5" />
+                                    <span>{copy.listenBtn}</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })}
 
                   {isSending && (
-                    <div className="flex items-center gap-2 text-xs text-slate-500 py-1">
-                      <Loader2 className="w-4 h-4 animate-spin text-[#D97706]" />
-                      <span>Checking form rules…</span>
+                    <div className="flex items-center gap-2.5 pl-1" role="status">
+                      <span className="flex items-center justify-center w-7 h-7 rounded-full bg-brand text-amber-300">
+                        <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="flex items-center gap-1 px-3.5 py-3 rounded-2xl rounded-tl-md bg-surface border border-border-subtle shadow-card">
+                        {[0, 1, 2].map((d) => (
+                          <motion.span
+                            key={d}
+                            className="w-1.5 h-1.5 rounded-full bg-accent"
+                            animate={{ opacity: [0.3, 1, 0.3], y: [0, -2, 0] }}
+                            transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15 }}
+                          />
+                        ))}
+                      </span>
+                      <span className="text-xs text-ink-subtle">Checking form rules…</span>
                     </div>
                   )}
                 </>
@@ -419,48 +468,66 @@ export default function HelperDrawer({
                 e.preventDefault();
                 void handleSubmit();
               }}
-              className="p-4 border-t border-slate-200 bg-white space-y-2"
+              className="p-4 border-t border-border-subtle bg-surface space-y-2"
             >
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleToggleVoice}
-                  aria-label={isListening ? copy.voiceStop : copy.voiceStart}
-                  title={isListening ? copy.voiceStop : copy.voiceStart}
-                  className={`p-2.5 rounded-lg border transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942] ${
-                    isListening
-                      ? 'bg-rose-600 text-white border-rose-600'
-                      : 'bg-slate-50 text-[#0F2942] border-slate-300 hover:bg-slate-100'
-                  }`}
-                >
-                  {isListening ? (
-                    <MicOff className="w-4 h-4" />
-                  ) : (
-                    <Mic className="w-4 h-4" />
+                <div className="relative shrink-0">
+                  {isListening && (
+                    <>
+                      <motion.span
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-status-wrong/40"
+                        animate={{ scale: [1, 1.7], opacity: [0.6, 0] }}
+                        transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut' }}
+                      />
+                      <motion.span
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-status-wrong/30"
+                        animate={{ scale: [1, 2.1], opacity: [0.5, 0] }}
+                        transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut', delay: 0.45 }}
+                      />
+                    </>
                   )}
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleToggleVoice}
+                    aria-label={isListening ? copy.voiceStop : copy.voiceStart}
+                    aria-pressed={isListening}
+                    title={isListening ? copy.voiceStop : copy.voiceStart}
+                    className={`relative flex items-center justify-center w-11 h-11 rounded-full transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      isListening
+                        ? 'bg-status-wrong text-white'
+                        : 'bg-surface-sunken text-brand ring-1 ring-border-strong hover:bg-slate-200/70'
+                    }`}
+                  >
+                    {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  </button>
+                </div>
 
                 <input
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={
-                    isListening ? 'Listening… speak now' : copy.helperPlaceholder
-                  }
-                  className="flex-1 min-w-0 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                  aria-label={copy.helperPlaceholder}
+                  placeholder={isListening ? 'Listening… speak now' : copy.helperPlaceholder}
+                  className="flex-1 min-w-0 min-h-11 px-4 text-sm bg-surface-sunken border border-border-subtle rounded-full text-ink placeholder:text-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
                 />
 
                 <button
                   type="submit"
                   disabled={!input.trim() || isSending}
-                  aria-label="Send question"
-                  className="p-2.5 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942]"
+                  aria-label={copy.sendLabel}
+                  className="flex items-center justify-center w-11 h-11 rounded-full bg-accent hover:bg-accent-strong text-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  <Send className="w-4 h-4" />
+                  {isSending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
                 </button>
               </div>
               {isListening && (
-                <p className="text-xs text-rose-600 font-medium">
+                <p className="text-xs text-status-wrong font-medium pl-1">
                   Microphone active — speak clearly in English, Sinhala, Tamil, or Singlish.
                 </p>
               )}
@@ -471,3 +538,4 @@ export default function HelperDrawer({
     </AnimatePresence>
   );
 }
+

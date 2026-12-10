@@ -1,3 +1,4 @@
+import { EXTRA_COPY, type ExtraCopy } from './ui-copy-extra';
 import type { FormPreset, LanguageCode } from './types';
 
 export const LANGUAGE_OPTIONS: {
@@ -168,7 +169,7 @@ Typical required supporting documents: Original National Identity Card (NIC) + p
   },
 ];
 
-export interface UiCopy {
+interface BaseUiCopy {
   tagline: string;
   privacyNotice: string;
   askHelper: string;
@@ -214,7 +215,7 @@ export interface UiCopy {
   statusPending: string;
 }
 
-export const UI_COPY: Record<LanguageCode, UiCopy> = {
+const BASE_UI_COPY: Record<LanguageCode, BaseUiCopy> = {
   en: {
     tagline: 'Sri Lankan GovForm Copilot',
     privacyNotice:
@@ -408,3 +409,13 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     statusPending: 'Thama Check Kale Na',
   },
 };
+
+export type UiCopy = BaseUiCopy & ExtraCopy;
+
+export const UI_COPY: Record<LanguageCode, UiCopy> = {
+  en: { ...BASE_UI_COPY.en, ...EXTRA_COPY.en },
+  si: { ...BASE_UI_COPY.si, ...EXTRA_COPY.si },
+  ta: { ...BASE_UI_COPY.ta, ...EXTRA_COPY.ta },
+  singlish: { ...BASE_UI_COPY.singlish, ...EXTRA_COPY.singlish },
+};
+
