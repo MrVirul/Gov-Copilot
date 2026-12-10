@@ -344,7 +344,7 @@ export default function StepVerification({
               </div>
             </div>
             <span className="px-4 py-2 text-xs font-semibold text-brand bg-surface ring-1 ring-border-strong rounded-full whitespace-nowrap shrink-0">
-$1{copy.selectPhotoPdf}
+              {copy.selectPhotoPdf}
             </span>
           </button>
 
@@ -352,9 +352,9 @@ $1{copy.selectPhotoPdf}
           <div className="rounded-xl border border-dashed border-border-strong bg-surface-sunken/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted shrink-0">
               <FlaskConical className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-$1{copy.tryWithSamples}
+              {copy.tryWithSamples}
               <span className="px-1.5 py-0.5 rounded bg-surface ring-1 ring-border-subtle text-[10px] font-mono uppercase text-ink-subtle">
-$1{copy.demoTag}
+                {copy.demoTag}
               </span>
             </span>
             <div className="flex flex-wrap gap-2">

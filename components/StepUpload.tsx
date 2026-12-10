@@ -47,7 +47,7 @@ const LOCAL_COPY: Record<
   }
 > = {
   en: {
-    trust: ['Zero storage', 'Sinhala · Tamil · Singlish', 'Instant AI check'],
+    trust: ['Zero storage', 'English · සිංහල · தமிழ்', 'Instant AI check'],
     dropCta: 'Click to choose a file or drag and drop',
     dropActive: 'Drop your form here',
     chooseAnother: 'Choose another file',
@@ -65,7 +65,7 @@ const LOCAL_COPY: Record<
     ],
   },
   si: {
-    trust: ['දත්ත ගබඩා නැත', 'සිංහල · தமிழ் · Singlish', 'ක්ෂණික AI පරීක්ෂාව'],
+    trust: ['දත්ත ගබඩා නැත', 'English · සිංහල · தமிழ்', 'ක්ෂණික AI පරීක්ෂාව'],
     dropCta: 'ගොනුවක් තෝරන්න හෝ මෙතැනට ඇද දමන්න',
     dropActive: 'පෝරමය මෙතැනට දමන්න',
     chooseAnother: 'වෙනත් ගොනුවක් තෝරන්න',
@@ -83,7 +83,7 @@ const LOCAL_COPY: Record<
     ],
   },
   ta: {
-    trust: ['தரவு சேமிப்பு இல்லை', 'සිංහල · தமிழ் · Singlish', 'உடனடி AI சரிபார்ப்பு'],
+    trust: ['தரவு சேமிப்பு இல்லை', 'English · සිංහල · தமிழ்', 'உடனடி AI சரிபார்ப்பு'],
     dropCta: 'கோப்பைத் தேர்ந்தெடுக்கவும் அல்லது இழுத்து விடவும்',
     dropActive: 'படிவத்தை இங்கே விடவும்',
     chooseAnother: 'வேறு கோப்பைத் தேர்ந்தெடுக்கவும்',
@@ -98,24 +98,6 @@ const LOCAL_COPY: Record<
       'தவறு நேரக்கூடிய பகுதிகளைக் கண்டறிகிறது…',
       'தேவையான ஆவணங்களைத் தொகுக்கிறது…',
       'உங்கள் மொழியில் வழிகாட்டுதல் எழுதுகிறது…',
-    ],
-  },
-  singlish: {
-    trust: ['Data save wenne na', 'Sinhala · Tamil · Singlish', 'Ikmanin AI check'],
-    dropCta: 'File ekak thoranna ho methanata drag karanna',
-    dropActive: 'Form eka methanata danna',
-    chooseAnother: 'Anith file ekak thoranna',
-    noLogin: 'Account / login oona na',
-    pdfLoaded: 'PDF eka browser memory eke surakshithawa load una',
-    loading: 'Load wenawa…',
-    presetBadge: 'Ikmanin preset',
-    progressTitle: 'Oyage form eka kiyawenawa',
-    progressSub: 'Seconds 10–20k yanawa.',
-    stages: [
-      'Form eke cages saha instructions kiyawenawa…',
-      'Waradinna puluwan fields hoyanawa…',
-      'Oona documents list karanawa…',
-      'Oyage bhashawen guidance liyanawa…',
     ],
   },
 };

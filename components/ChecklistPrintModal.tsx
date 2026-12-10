@@ -218,7 +218,7 @@ export default function ChecklistPrintModal({
                   <div className="space-y-1.5 min-w-0">
                     <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent-strong">
                       <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
-$1{copy.sheetTitle}
+                      {copy.sheetTitle}
                     </p>
                     <h3 className="text-xl sm:text-2xl font-extrabold text-brand leading-tight">
                       {analysis.formTitle}
@@ -239,7 +239,7 @@ $1{copy.sheetTitle}
                     }`}
                   >
                     <p className="text-[10px] font-bold uppercase tracking-wider">
-$1{copy.tripReadiness}
+                      {copy.tripReadiness}
                     </p>
                     <p className="font-display text-3xl font-extrabold tabular-nums leading-none mt-1">
                       {metrics.score}%
@@ -254,7 +254,7 @@ $1{copy.tripReadiness}
                 <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 print-break-inside-avoid">
                   <div className="sm:col-span-2 space-y-1">
                     <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
-$1{copy.overviewLabel}
+                      {copy.overviewLabel}
                     </h4>
                     <p className="text-sm text-ink leading-relaxed">
                       {analysis.plainLanguageSummary}
@@ -262,7 +262,7 @@ $1{copy.overviewLabel}
                   </div>
                   <div className="rounded-lg bg-accent-soft/60 ring-1 ring-accent/20 p-3 space-y-0.5 self-start">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-accent-strong">
-$1{copy.estimatedVisit}
+                      {copy.estimatedVisit}
                     </p>
                     <p className="text-sm font-semibold font-mono text-brand">
                       {analysis.estimatedOfficeTime}

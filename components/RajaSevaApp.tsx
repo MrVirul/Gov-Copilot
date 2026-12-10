@@ -357,10 +357,10 @@ export default function RajaSevaApp() {
             <div className="bg-[#0F2942] text-white rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <h3 className="text-base font-semibold">
-$1{copy.helperCtaTitle}
+                  {copy.helperCtaTitle}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300">
-$1{copy.helperCtaSub}
+                  {copy.helperCtaSub}
                 </p>
               </div>
               <button
@@ -380,7 +380,7 @@ $1{copy.helperCtaSub}
       <footer className="no-print border-t border-slate-200 bg-white mt-auto">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
           <p>
-$1{copy.footerNote}
+            {copy.footerNote}
           </p>
           <p>{copy.footerStorage}</p>
         </div>

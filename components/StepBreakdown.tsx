@@ -246,7 +246,7 @@ export default function StepBreakdown({
 
         {filteredFields.length === 0 ? (
           <div className="bg-surface border border-border-subtle rounded-2xl p-8 text-center text-sm text-ink-muted">
-$1{fmt(copy.noFieldsMatch, { q: searchQuery })}
+            {fmt(copy.noFieldsMatch, { q: searchQuery })}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
