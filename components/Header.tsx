@@ -10,20 +10,18 @@ interface HeaderProps {
   onLanguageChange: (lang: LanguageCode) => void;
   onOpenHelper: () => void;
   onWipeSessionData: () => void;
-  isReanalyzingLanguage: boolean;
+  isTranslatingAnalysis: boolean;
 }
 
 function LanguageSwitcher({
   language,
   onLanguageChange,
-  disabled,
   idSuffix,
   label,
   className = '',
 }: {
   language: LanguageCode;
   onLanguageChange: (lang: LanguageCode) => void;
-  disabled: boolean;
   idSuffix: string;
   label: string;
   className?: string;
@@ -39,10 +37,9 @@ function LanguageSwitcher({
           <button
             key={opt.code}
             type="button"
-            disabled={disabled}
             onClick={() => onLanguageChange(opt.code)}
             aria-pressed={active}
-            className={`relative flex-1 sm:flex-none min-h-9 px-3.5 py-1.5 text-xs sm:text-[13px] font-medium rounded-[5px] whitespace-nowrap cursor-pointer transition-colors disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+            className={`relative flex-1 sm:flex-none min-h-9 px-3.5 py-1.5 text-xs sm:text-[13px] font-medium rounded-[5px] whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
               active ? 'text-brand font-semibold' : 'text-slate-200 hover:text-white'
             }`}
           >
@@ -66,7 +63,7 @@ export default function Header({
   onLanguageChange,
   onOpenHelper,
   onWipeSessionData,
-  isReanalyzingLanguage,
+  isTranslatingAnalysis,
 }: HeaderProps) {
   const copy = UI_COPY[language];
 
@@ -87,7 +84,7 @@ export default function Header({
 
           {/* Desktop / tablet language switcher */}
           <div className="hidden md:flex items-center gap-2.5">
-            {isReanalyzingLanguage && (
+            {isTranslatingAnalysis && (
               <Loader2
                 className="w-4 h-4 animate-spin text-amber-400"
                 aria-label={copy.translatingLabel}
@@ -96,7 +93,6 @@ export default function Header({
             <LanguageSwitcher
               language={language}
               onLanguageChange={onLanguageChange}
-              disabled={isReanalyzingLanguage}
               idSuffix="desktop"
               label={copy.languageNavLabel}
             />
@@ -140,12 +136,11 @@ export default function Header({
           <LanguageSwitcher
             language={language}
             onLanguageChange={onLanguageChange}
-            disabled={isReanalyzingLanguage}
             idSuffix="mobile"
             label={copy.languageNavLabel}
             className="w-full"
           />
-          {isReanalyzingLanguage && (
+          {isTranslatingAnalysis && (
             <Loader2
               className="w-4 h-4 animate-spin text-amber-400 shrink-0"
               aria-label={copy.translatingLabel}

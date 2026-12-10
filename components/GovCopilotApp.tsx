@@ -49,7 +49,7 @@ export default function GovCopilotApp() {
   );
   const [analysis, setAnalysis] = useState<FormAnalysis | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [isReanalyzingLanguage, setIsReanalyzingLanguage] = useState(false);
+  const [isTranslatingAnalysis, setIsTranslatingAnalysis] = useState(false);
 
   const [verifications, setVerifications] = useState<
     Record<string, DocumentVerificationResult>
@@ -72,6 +72,14 @@ export default function GovCopilotApp() {
   const [sessionVersion, setSessionVersion] = useState(0);
   const sessionGenerationRef = useRef(0);
   const sessionAbortControllerRef = useRef(new AbortController());
+  const languageRef = useRef(language);
+  const analysisSourceRef = useRef<FormAnalysis | null>(null);
+  const analysisSourceLanguageRef = useRef<LanguageCode | null>(null);
+  const translatedAnalysisCacheRef = useRef(
+    new Map<LanguageCode, FormAnalysis>()
+  );
+  const translationRequestIdRef = useRef(0);
+  const translationAbortControllerRef = useRef<AbortController | null>(null);
 
   const step2Ref = useRef<HTMLDivElement | null>(null);
   const step3Ref = useRef<HTMLDivElement | null>(null);
@@ -79,7 +87,20 @@ export default function GovCopilotApp() {
   const copy = UI_COPY[language];
 
   useEffect(() => {
-    return () => sessionAbortControllerRef.current.abort();
+    return () => {
+      sessionAbortControllerRef.current.abort();
+      translationAbortControllerRef.current?.abort();
+    };
+  }, []);
+
+  const clearAnalysisTranslations = useCallback(() => {
+    translationRequestIdRef.current += 1;
+    translationAbortControllerRef.current?.abort();
+    translationAbortControllerRef.current = null;
+    translatedAnalysisCacheRef.current.clear();
+    analysisSourceRef.current = null;
+    analysisSourceLanguageRef.current = null;
+    setIsTranslatingAnalysis(false);
   }, []);
 
   const pushToast = useCallback(
@@ -93,6 +114,84 @@ export default function GovCopilotApp() {
     []
   );
 
+  const translateAnalysis = useCallback(
+    async (
+      source: FormAnalysis,
+      sourceLanguage: LanguageCode,
+      targetLanguage: LanguageCode,
+      sessionVersionAtStart: number
+    ): Promise<boolean> => {
+      const requestId = ++translationRequestIdRef.current;
+      translationAbortControllerRef.current?.abort();
+      translationAbortControllerRef.current = null;
+
+      if (targetLanguage === sourceLanguage) {
+        setAnalysis(source);
+        setIsTranslatingAnalysis(false);
+        return true;
+      }
+
+      const cached = translatedAnalysisCacheRef.current.get(targetLanguage);
+      if (cached) {
+        setAnalysis(cached);
+        setIsTranslatingAnalysis(false);
+        return true;
+      }
+
+      const controller = new AbortController();
+      translationAbortControllerRef.current = controller;
+      setIsTranslatingAnalysis(true);
+
+      try {
+        const res = await fetch('/api/translate-analysis', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({ analysis: source, language: targetLanguage }),
+        });
+        const data = (await res.json()) as FormAnalysis & { error?: string };
+
+        if (
+          requestId !== translationRequestIdRef.current ||
+          sessionVersionAtStart !== sessionGenerationRef.current
+        ) {
+          return false;
+        }
+        if (!res.ok || !data.formTitle) {
+          throw new Error(
+            data.error || 'Could not translate the form breakdown.'
+          );
+        }
+
+        translatedAnalysisCacheRef.current.set(targetLanguage, data);
+        setAnalysis(data);
+        return true;
+      } catch (err) {
+        if (
+          controller.signal.aborted ||
+          requestId !== translationRequestIdRef.current ||
+          sessionVersionAtStart !== sessionGenerationRef.current
+        ) {
+          return false;
+        }
+        pushToast(
+          'error',
+          UI_COPY[targetLanguage].toastAnalysisFailed,
+          err instanceof Error
+            ? err.message
+            : 'Could not translate the form breakdown.'
+        );
+        return false;
+      } finally {
+        if (requestId === translationRequestIdRef.current) {
+          translationAbortControllerRef.current = null;
+          setIsTranslatingAnalysis(false);
+        }
+      }
+    },
+    [pushToast]
+  );
+
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
@@ -102,13 +201,13 @@ export default function GovCopilotApp() {
     sessionGenerationRef.current = nextSessionVersion;
     sessionAbortControllerRef.current.abort();
     sessionAbortControllerRef.current = new AbortController();
+    clearAnalysisTranslations();
     setSessionVersion(nextSessionVersion);
 
     setUploadedForm(null);
     setActivePresetId(null);
     setAnalysis(null);
     setIsAnalyzing(false);
-    setIsReanalyzingLanguage(false);
     setVerifications({});
     setUnmatchedAlert(null);
     setVerifyingTargetId(null);
@@ -126,16 +225,11 @@ export default function GovCopilotApp() {
       lang: LanguageCode;
       presetId?: FormPreset['id'];
       file?: EncodedFile | null;
-      preserveVerifications?: boolean;
     }) => {
       const sessionVersionAtStart = sessionGenerationRef.current;
       const signal = sessionAbortControllerRef.current.signal;
-      const isRetranslate = Boolean(opts.preserveVerifications);
-      if (isRetranslate) {
-        setIsReanalyzingLanguage(true);
-      } else {
-        setIsAnalyzing(true);
-      }
+      clearAnalysisTranslations();
+      setIsAnalyzing(true);
 
       try {
         const res = await fetch('/api/analyze-form', {
@@ -159,37 +253,56 @@ export default function GovCopilotApp() {
           );
         }
 
+        analysisSourceRef.current = data;
+        analysisSourceLanguageRef.current = opts.lang;
+        translatedAnalysisCacheRef.current.set(opts.lang, data);
         setAnalysis(data);
-        if (!opts.preserveVerifications) {
-          setVerifications({});
-          setUnmatchedAlert(null);
-          setHelperMessages([]);
-        }
+        setVerifications({});
+        setUnmatchedAlert(null);
+        setHelperMessages([]);
 
-        if (!isRetranslate) {
-          pushToast(
-            'success',
-            UI_COPY[opts.lang].toastFormReady,
-            fmt(UI_COPY[opts.lang].toastFormReadyMsg, { title: data.formTitle, n: data.requiredDocuments.length })
+        let isTranslatedToSelectedLanguage = true;
+        if (languageRef.current !== opts.lang) {
+          isTranslatedToSelectedLanguage = await translateAnalysis(
+            data,
+            opts.lang,
+            languageRef.current,
+            sessionVersionAtStart
           );
         }
+        const currentLanguage = languageRef.current;
+        if (
+          !isTranslatedToSelectedLanguage &&
+          !translatedAnalysisCacheRef.current.has(currentLanguage)
+        ) {
+          return;
+        }
+        const currentAnalysis =
+          translatedAnalysisCacheRef.current.get(currentLanguage) ?? data;
+        pushToast(
+          'success',
+          UI_COPY[currentLanguage].toastFormReady,
+          fmt(UI_COPY[currentLanguage].toastFormReadyMsg, {
+            title: currentAnalysis.formTitle,
+            n: currentAnalysis.requiredDocuments.length,
+          })
+        );
       } catch (err) {
         if (signal.aborted || sessionVersionAtStart !== sessionGenerationRef.current) {
           return;
         }
         pushToast(
           'error',
-          UI_COPY[opts.lang].toastAnalysisFailed,
+          UI_COPY[languageRef.current].toastAnalysisFailed,
           err instanceof Error ? err.message : 'Unexpected error occurred.'
         );
       } finally {
         if (sessionVersionAtStart === sessionGenerationRef.current) {
           setIsAnalyzing(false);
-          setIsReanalyzingLanguage(false);
         }
       }
     },
-    [pushToast]
+    [clearAnalysisTranslations, pushToast, translateAnalysis]
   );
 
   const runOodValidation = useCallback(
@@ -239,7 +352,7 @@ export default function GovCopilotApp() {
         const msg = err instanceof Error ? err.message : '';
         if (msg.toLowerCase().includes('rate limit') || msg.includes('429')) {
           // Fail open on rate-limit spikes so citizens are never blocked by the pre-check
-          await runFormAnalysis({ lang: language, file });
+          await runFormAnalysis({ lang: languageRef.current, file });
           return;
         }
         pushToast(
@@ -260,7 +373,7 @@ export default function GovCopilotApp() {
         oodResult.isAllowed &&
         oodResult.confidence >= OOD_CONFIDENCE_THRESHOLD
       ) {
-        await runFormAnalysis({ lang: language, file });
+        await runFormAnalysis({ lang: languageRef.current, file });
       } else {
         setOodWarning({
           result: oodResult,
@@ -291,26 +404,38 @@ export default function GovCopilotApp() {
   };
 
   const handleLanguageChange = async (nextLang: LanguageCode) => {
-    if (nextLang === language) return;
+    if (nextLang === languageRef.current) return;
+    languageRef.current = nextLang;
     setLanguage(nextLang);
 
-    // If a form is already analyzed, refresh the breakdown in the newly chosen language
-    if (analysis && (activePresetId || uploadedForm)) {
-      await runFormAnalysis({
-        lang: nextLang,
-        presetId: activePresetId ?? undefined,
-        file: uploadedForm,
-        preserveVerifications: true,
-      });
+    const source = analysisSourceRef.current;
+    const sourceLanguage = analysisSourceLanguageRef.current;
+    if (source && sourceLanguage) {
+      await translateAnalysis(
+        source,
+        sourceLanguage,
+        nextLang,
+        sessionGenerationRef.current
+      );
     }
   };
 
   const handleSwitchForm = () => {
+    const nextSessionGeneration = sessionGenerationRef.current + 1;
+    sessionGenerationRef.current = nextSessionGeneration;
+    sessionAbortControllerRef.current.abort();
+    sessionAbortControllerRef.current = new AbortController();
+    clearAnalysisTranslations();
     setAnalysis(null);
+    setIsAnalyzing(false);
     setActivePresetId(null);
     setUploadedForm(null);
     setVerifications({});
     setUnmatchedAlert(null);
+    setVerifyingTargetId(null);
+    setIsValidatingOodForm(false);
+    setOodValidatingTargetId(null);
+    setOodWarning(null);
     setHelperMessages([]);
   };
 
@@ -502,7 +627,7 @@ export default function GovCopilotApp() {
     setOodWarning(null);
 
     if (pending.mode === 'GOV_FORM') {
-      void runFormAnalysis({ lang: language, file: pending.file });
+      void runFormAnalysis({ lang: languageRef.current, file: pending.file });
     } else {
       void executeVerifyFile(pending.file, pending.targetRequirementId);
     }
@@ -540,7 +665,7 @@ export default function GovCopilotApp() {
         onLanguageChange={(lang) => void handleLanguageChange(lang)}
         onOpenHelper={() => setIsHelperOpen(true)}
         onWipeSessionData={handleWipeSessionData}
-        isReanalyzingLanguage={isReanalyzingLanguage}
+        isTranslatingAnalysis={isTranslatingAnalysis}
       />
 
       <ProgressRail
@@ -597,8 +722,12 @@ export default function GovCopilotApp() {
             transition={{ duration: 0.22 }}
             className="space-y-10"
           >
-            {isReanalyzingLanguage && (
-              <div className="flex items-center gap-2.5 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900">
+            {isTranslatingAnalysis && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex items-center gap-2.5 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900"
+              >
                 <Loader2 className="w-4 h-4 animate-spin text-[#D97706]" />
                 <span>{copy.retranslating}</span>
               </div>
@@ -608,7 +737,6 @@ export default function GovCopilotApp() {
               <StepBreakdown
                 analysis={analysis}
                 language={language}
-                isReanalyzing={isReanalyzingLanguage}
                 onSwitchForm={handleSwitchForm}
               />
             </div>
