@@ -621,53 +621,69 @@ export default function StepUpload({
                   const visual = PRESET_VISUALS[preset.id];
                   const PresetIcon = visual.icon;
                   return (
-                    <button
+                    <div
                       key={preset.id}
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => onAnalyzePreset(preset)}
-                      className={`group relative w-full flex-1 text-left rounded-2xl border p-4 flex items-start gap-3.5 disabled:opacity-60 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      className={`group relative w-full flex-1 rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card ${
                         isActive
                           ? 'bg-amber-50/70 border-amber-500 shadow-card'
                           : `bg-surface-sunken/45 border-border-subtle hover:bg-surface ${visual.ringHover}`
                       }`}
                     >
-                      <span
-                        className={`mt-0.5 flex items-center justify-center w-10 h-10 rounded-xl shrink-0 shadow-xs ${visual.iconBg}`}
-                        aria-hidden="true"
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => onAnalyzePreset(preset)}
+                        className="w-full text-left flex items-start gap-3.5 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
                       >
-                        <PresetIcon className="w-5 h-5" />
-                      </span>
+                        <span
+                          className={`mt-0.5 flex items-center justify-center w-10 h-10 rounded-xl shrink-0 shadow-xs ${visual.iconBg}`}
+                          aria-hidden="true"
+                        >
+                          <PresetIcon className="w-5 h-5" />
+                        </span>
 
-                      <div className="space-y-1.5 min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded-md bg-brand text-white text-[10px] font-mono font-semibold tracking-tight">
-                            {preset.code}
-                          </span>
-                          <span className="text-[11px] font-medium text-ink-subtle truncate">
-                            {preset.department}
-                          </span>
+                        <div className="space-y-1.5 min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="px-2 py-0.5 rounded-md bg-brand text-white text-[10px] font-mono font-semibold tracking-tight">
+                              {preset.code}
+                            </span>
+                            <span className="text-[11px] font-medium text-ink-subtle truncate">
+                              {preset.department}
+                            </span>
+                          </div>
+                          <h3 className="text-[15px] font-bold text-brand group-hover:text-accent-strong transition-colors leading-snug">
+                            {preset.title}
+                          </h3>
+                          <p className="text-xs text-ink-muted leading-relaxed line-clamp-2">
+                            {preset.shortDescription}
+                          </p>
                         </div>
-                        <h3 className="text-[15px] font-bold text-brand group-hover:text-accent-strong transition-colors leading-snug">
-                          {preset.title}
-                        </h3>
-                        <p className="text-xs text-ink-muted leading-relaxed line-clamp-2">
-                          {preset.shortDescription}
-                        </p>
-                      </div>
 
-                      <span className="mt-1 flex items-center justify-center w-8 h-8 rounded-full bg-surface ring-1 ring-border-subtle text-brand group-hover:bg-brand group-hover:text-amber-300 group-hover:ring-brand transition-colors shrink-0">
-                        {isActive ? (
-                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <ArrowRight
-                            className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="sr-only">{copy.tryPreset}</span>
-                      </span>
-                    </button>
+                        <span className="mt-1 flex items-center justify-center w-8 h-8 rounded-full bg-surface ring-1 ring-border-subtle text-brand group-hover:bg-brand group-hover:text-amber-300 group-hover:ring-brand transition-colors shrink-0">
+                          {isActive ? (
+                            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <ArrowRight
+                              className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="sr-only">{copy.tryPreset}</span>
+                        </span>
+                      </button>
+
+                      <a
+                        href={preset.officialResourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2.5 ml-[54px] inline-flex items-center gap-1.5 text-xs font-semibold text-accent-strong underline underline-offset-4 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+                      >
+                        <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                        {preset.officialResourceType === 'form'
+                          ? copy.officialFormDownload
+                          : copy.officialGuidanceDownload}
+                      </a>
+                    </div>
                   );
                 })}
               </div>

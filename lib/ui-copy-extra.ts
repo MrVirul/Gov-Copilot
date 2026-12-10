@@ -97,6 +97,15 @@ export interface ExtraCopy {
   fileAddFailed: string;
   highlightsLabel: string;
   skipToContent: string;
+  officialFormDownload: string;
+  officialGuidanceDownload: string;
+  counterTriageTitle: string;
+  precheckedBundle: string;
+  counterMandatoryProgress: string;
+  counterMismatchCount: string;
+  readyForCounter: string;
+  counterReviewRequired: string;
+  counterQrDescription: string;
 }
 
 export function fmt(template: string, vars: Record<string, string | number>): string {
@@ -202,6 +211,15 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
     fileAddFailed: 'File could not be added',
     highlightsLabel: 'Highlights',
     skipToContent: 'Skip to main content',
+    officialFormDownload: 'Download official form (PDF)',
+    officialGuidanceDownload: 'Official DS 04 guidance (PDF)',
+    counterTriageTitle: 'Counter triage',
+    precheckedBundle: 'Pre-checked bundle',
+    counterMandatoryProgress: '{verified}/{total} mandatory',
+    counterMismatchCount: '{count} mismatches',
+    readyForCounter: 'Ready for counter',
+    counterReviewRequired: 'Review required',
+    counterQrDescription: 'QR contains checklist totals only; no personal information.',
   },
   si: {
     closeLabel: 'වසන්න',
@@ -298,6 +316,15 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
     fileAddFailed: 'ගොනුව එක් කළ නොහැකි විය',
     highlightsLabel: 'විශේෂාංග',
     skipToContent: 'ප්‍රධාන අන්තර්ගතයට පිවිසෙන්න',
+    officialFormDownload: 'නිල පෝරමය බාගන්න (PDF)',
+    officialGuidanceDownload: 'නිල DS 04 උපදෙස් (PDF)',
+    counterTriageTitle: 'කවුන්ටර් පරීක්ෂාව',
+    precheckedBundle: 'කලින් පරීක්ෂා කළ ලේඛන',
+    counterMandatoryProgress: 'අනිවාර්ය {verified}/{total}',
+    counterMismatchCount: 'නොගැළපීම් {count}',
+    readyForCounter: 'කවුන්ටරයට සූදානම්',
+    counterReviewRequired: 'තවදුරටත් පරීක්ෂා කළ යුතුයි',
+    counterQrDescription: 'QR කේතයේ ඇත්තේ ලැයිස්තු එකතුව පමණි; පුද්ගලික තොරතුරු නැත.',
   },
   ta: {
     closeLabel: 'மூடு',
@@ -394,5 +421,14 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
     fileAddFailed: 'கோப்பைச் சேர்க்க முடியவில்லை',
     highlightsLabel: 'சிறப்பம்சங்கள்',
     skipToContent: 'முதன்மை உள்ளடக்கத்திற்குச் செல்',
+    officialFormDownload: 'அதிகாரப்பூர்வ படிவத்தைப் பதிவிறக்கவும் (PDF)',
+    officialGuidanceDownload: 'அதிகாரப்பூர்வ DS 04 வழிகாட்டி (PDF)',
+    counterTriageTitle: 'கவுண்டர் முன்சரிபார்ப்பு',
+    precheckedBundle: 'முன்கூட்டியே சரிபார்த்த தொகுப்பு',
+    counterMandatoryProgress: 'கட்டாயம் {verified}/{total}',
+    counterMismatchCount: 'பொருந்தாமை {count}',
+    readyForCounter: 'கவுண்டருக்குத் தயார்',
+    counterReviewRequired: 'மீண்டும் சரிபார்க்கவும்',
+    counterQrDescription: 'QR-இல் பட்டியல் எண்ணிக்கைகள் மட்டுமே உள்ளன; தனிப்பட்ட தகவல் இல்லை.',
   },
 };
