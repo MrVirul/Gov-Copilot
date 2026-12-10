@@ -79,7 +79,7 @@ export default function Header({
             <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-white/10 ring-1 ring-white/15">
               <Landmark className="w-5 h-5 text-amber-400" aria-hidden="true" />
             </span>
-            <span className="font-display">RajaSeva</span>
+            <span className="font-display">Gov-Copilot</span>
           </a>
 
           {/* Desktop / tablet language switcher */}

@@ -232,7 +232,7 @@ export default function HelperDrawer({
 
       const data = (await res.json()) as { answer?: string; error?: string };
       if (!res.ok || !data.answer) {
-        throw new Error(data.error || 'Could not get a response from RajaSeva.');
+        throw new Error(data.error || 'Could not get a response from Gov-Copilot.');
       }
 
       idCounterRef.current += 1;
@@ -388,7 +388,7 @@ export default function HelperDrawer({
                           }`}
                         >
                           <span className="px-1 text-[11px] font-semibold text-ink-subtle">
-                            {isUser ? copy.you : 'RajaSeva'}
+                            {isUser ? copy.you : 'Gov-Copilot'}
                           </span>
                           <div
                             className={`px-4 py-3 text-sm leading-relaxed shadow-card ${

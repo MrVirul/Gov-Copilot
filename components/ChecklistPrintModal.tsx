@@ -53,7 +53,7 @@ export default function ChecklistPrintModal({
 
   const buildPlainTextSummary = () => {
     const lines: string[] = [
-      'RAJASEVA — OFFICE VISIT CHECKLIST',
+      'GOV-COPILOT — OFFICE VISIT CHECKLIST',
       `Generated: ${generatedDate}`,
       '========================================',
       `Form: ${analysis.formTitle}`,
@@ -88,7 +88,7 @@ export default function ChecklistPrintModal({
 
     lines.push(
       '',
-      'Privacy Note: Prepared in-memory with RajaSeva. Bring originals + clear photocopies and a black pen.'
+      'Privacy Note: Prepared in-memory with Gov-Copilot. Bring originals + clear photocopies and a black pen.'
     );
 
     return lines.join('\n');
@@ -110,7 +110,7 @@ export default function ChecklistPrintModal({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `rajaseva-checklist-${analysis.formTitle
+    link.download = `gov-copilot-checklist-${analysis.formTitle
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .slice(0, 32)}.txt`;

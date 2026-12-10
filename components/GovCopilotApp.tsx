@@ -24,7 +24,7 @@ import type {
   ToastItem,
 } from '@/lib/types';
 
-export default function RajaSevaApp() {
+export default function GovCopilotApp() {
   const [language, setLanguage] = useState<LanguageCode>('en');
   const [uploadedForm, setUploadedForm] = useState<EncodedFile | null>(null);
   const [activePresetId, setActivePresetId] = useState<FormPreset['id'] | null>(
