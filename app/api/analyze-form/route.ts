@@ -26,6 +26,9 @@ const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
 ]);
 
+// Cache preset analyses per (presetId + language) to avoid repeated API calls
+const presetAnalysisCache = new Map<string, FormAnalysis>();
+
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as AnalyzeFormPayload;
@@ -83,6 +86,12 @@ Provide 6 to 8 of the trickiest, most error-prone fields in fieldsExplained, and
           { error: 'Unknown preset selected.' },
           { status: 400 }
         );
+      }
+
+      const cacheKey = `${preset.id}:${langOption.code}`;
+      const cached = presetAnalysisCache.get(cacheKey);
+      if (cached) {
+        return NextResponse.json(cached);
       }
 
       parts.push({
@@ -202,6 +211,9 @@ Provide 6 to 8 of the trickiest, most commonly misunderstood fields in fieldsExp
     }
 
     const parsed = JSON.parse(rawText) as FormAnalysis;
+    if (body.presetId && !body.fileData) {
+      presetAnalysisCache.set(`${body.presetId}:${langOption.code}`, parsed);
+    }
     return NextResponse.json(parsed);
   } catch (error) {
     const { status, message } = formatGeminiApiError(error);
