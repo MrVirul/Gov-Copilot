@@ -449,46 +449,62 @@ export default function StepUpload({
                 {FORM_PRESETS.map((preset) => {
                   const isActive = activePresetId === preset.id;
                   return (
-                    <button
+                    <div
                       key={preset.id}
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => onAnalyzePreset(preset)}
-                      className={`group relative w-full flex-1 text-left rounded-2xl border p-4 sm:p-5 flex items-start justify-between gap-4 disabled:opacity-60 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      className={`group relative w-full flex-1 rounded-2xl border p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated ${
                         isActive
                           ? 'bg-accent-soft/50 border-accent shadow-elevated'
                           : 'bg-surface border-border-subtle shadow-card hover:border-accent/60'
                       }`}
                     >
-                      <div className="space-y-2 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-md bg-brand text-white text-[11px] font-mono font-medium tracking-tight">
-                            {preset.code}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-surface-sunken ring-1 ring-border-subtle text-[11px] font-medium text-ink-muted truncate max-w-full">
-                            {preset.department}
-                          </span>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => onAnalyzePreset(preset)}
+                        className="w-full text-left flex items-start justify-between gap-4 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+                      >
+                        <div className="space-y-2 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="px-2 py-0.5 rounded-md bg-brand text-white text-[11px] font-mono font-medium tracking-tight">
+                              {preset.code}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-surface-sunken ring-1 ring-border-subtle text-[11px] font-medium text-ink-muted truncate max-w-full">
+                              {preset.department}
+                            </span>
+                          </div>
+                          <h3 className="text-[15px] sm:text-base font-semibold text-brand group-hover:text-accent-strong transition-colors">
+                            {preset.title}
+                          </h3>
+                          <p className="text-xs sm:text-[13px] text-ink-muted leading-relaxed">
+                            {preset.shortDescription}
+                          </p>
                         </div>
-                        <h3 className="text-[15px] sm:text-base font-semibold text-brand group-hover:text-accent-strong transition-colors">
-                          {preset.title}
-                        </h3>
-                        <p className="text-xs sm:text-[13px] text-ink-muted leading-relaxed">
-                          {preset.shortDescription}
-                        </p>
-                      </div>
 
-                      <span className="mt-1 flex items-center justify-center w-9 h-9 rounded-full bg-surface-sunken text-brand group-hover:bg-accent group-hover:text-white transition-colors shrink-0">
-                        {isActive ? (
-                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <ArrowRight
-                            className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="sr-only">{copy.tryPreset}</span>
-                      </span>
-                    </button>
+                        <span className="mt-1 flex items-center justify-center w-9 h-9 rounded-full bg-surface-sunken text-brand group-hover:bg-accent group-hover:text-white transition-colors shrink-0">
+                          {isActive ? (
+                            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <ArrowRight
+                              className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="sr-only">{copy.tryPreset}</span>
+                        </span>
+                      </button>
+
+                      <a
+                        href={preset.officialResourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-strong underline underline-offset-4 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+                      >
+                        <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                        {preset.officialResourceType === 'form'
+                          ? copy.officialFormDownload
+                          : copy.officialGuidanceDownload}
+                      </a>
+                    </div>
                   );
                 })}
               </div>

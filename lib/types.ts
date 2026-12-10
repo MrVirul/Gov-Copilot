@@ -49,6 +49,8 @@ export interface FormPreset {
   title: string;
   department: string;
   shortDescription: string;
+  officialResourceUrl: string;
+  officialResourceType: 'form' | 'guidance';
   typicalFeeNote: string;
   promptContext: string;
   suggestedQuestions: Record<LanguageCode, string[]>;
