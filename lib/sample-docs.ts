@@ -8,6 +8,10 @@ export interface EncodedFile {
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export async function encodeUploadedFile(file: File): Promise<EncodedFile> {
+  if (file.size === 0) {
+    throw new Error('The selected file is empty. Please choose another file.');
+  }
+
   if (file.size > MAX_FILE_BYTES) {
     throw new Error('File is larger than 10 MB. Please upload a smaller image or PDF.');
   }

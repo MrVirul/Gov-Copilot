@@ -22,6 +22,7 @@ import type { FormPreset, LanguageCode } from '@/lib/types';
 interface StepUploadProps {
   language: LanguageCode;
   isAnalyzing: boolean;
+  isValidatingOod: boolean;
   activePresetId: FormPreset['id'] | null;
   uploadedForm: EncodedFile | null;
   onSelectFile: (file: EncodedFile | null) => void;
@@ -204,6 +205,7 @@ function AnalysisProgress({
 export default function StepUpload({
   language,
   isAnalyzing,
+  isValidatingOod,
   activePresetId,
   uploadedForm,
   onSelectFile,
@@ -215,6 +217,7 @@ export default function StepUpload({
   const local = LOCAL_COPY[language];
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const isBusy = isAnalyzing || isValidatingOod;
 
   const handleFiles = async (files: FileList | null) => {
     const file = files?.[0];
@@ -363,15 +366,18 @@ export default function StepUpload({
                           {uploadedForm.fileName}
                         </p>
                         <p className="text-xs text-ink-subtle">
-                          {copy.readyForBreakdown}
+                          {isValidatingOod
+                            ? 'Verifying document relevance...'
+                            : copy.readyForBreakdown}
                         </p>
                       </div>
                     </div>
                     <button
                       type="button"
+                      disabled={isBusy}
                       onClick={() => onSelectFile(null)}
                       aria-label={copy.removeFormLabel}
-                      className="flex items-center justify-center w-11 h-11 text-ink-subtle hover:text-ink hover:bg-slate-200/70 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="flex items-center justify-center w-11 h-11 text-ink-subtle hover:text-ink hover:bg-slate-200/70 rounded-full transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -401,8 +407,9 @@ export default function StepUpload({
                 {uploadedForm ? (
                   <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center min-h-11 text-xs font-medium text-ink-muted hover:text-brand underline underline-offset-4 cursor-pointer"
+                    className="inline-flex items-center min-h-11 text-xs font-medium text-ink-muted hover:text-brand underline underline-offset-4 disabled:opacity-50 cursor-pointer"
                   >
                     {local.chooseAnother}
                   </button>
@@ -412,12 +419,21 @@ export default function StepUpload({
 
                 <button
                   type="button"
-                  disabled={!uploadedForm}
+                  disabled={!uploadedForm || isBusy}
                   onClick={onAnalyzeUploaded}
                   className="inline-flex items-center justify-center gap-2 min-h-11 px-5 text-sm font-semibold text-white bg-brand hover:bg-brand-soft active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed rounded-full shadow-card transition whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  <span>{copy.analyzeButton}</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  {isValidatingOod ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-amber-400" aria-hidden="true" />
+                      <span>Verifying document relevance...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{copy.analyzeButton}</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -436,8 +452,9 @@ export default function StepUpload({
                     <button
                       key={preset.id}
                       type="button"
+                      disabled={isBusy}
                       onClick={() => onAnalyzePreset(preset)}
-                      className={`group relative w-full flex-1 text-left rounded-2xl border p-4 sm:p-5 flex items-start justify-between gap-4 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      className={`group relative w-full flex-1 text-left rounded-2xl border p-4 sm:p-5 flex items-start justify-between gap-4 disabled:opacity-60 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         isActive
                           ? 'bg-accent-soft/50 border-accent shadow-elevated'
                           : 'bg-surface border-border-subtle shadow-card hover:border-accent/60'

@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import {
+  FileText,
   Loader2,
   Mic,
   MicOff,
+  Paperclip,
   Send,
   Volume2,
   VolumeX,
@@ -17,6 +19,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FORM_PRESETS, LANGUAGE_OPTIONS, UI_COPY } from '@/lib/presets';
+import { encodeUploadedFile, type EncodedFile } from '@/lib/sample-docs';
 import { fmt } from '@/lib/ui-copy-extra';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import type {
@@ -92,6 +95,11 @@ export default function HelperDrawer({
   const [isSending, setIsSending] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
+  const [completedForm, setCompletedForm] = useState<EncodedFile | null>(null);
+  const [completedFormReview, setCompletedFormReview] = useState<string | null>(
+    null
+  );
+  const completedFormInputRef = useRef<HTMLInputElement | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const idCounterRef = useRef(0);
@@ -125,6 +133,23 @@ export default function HelperDrawer({
 
   const suggestions =
     activePreset?.suggestedQuestions[language] ?? DEFAULT_SUGGESTIONS[language];
+
+  const handleCompletedFormSelection = async (file: File | undefined) => {
+    if (!file) return;
+
+    try {
+      const encodedFile = await encodeUploadedFile(file);
+      setCompletedForm(encodedFile);
+      setCompletedFormReview(null);
+    } catch (err) {
+      onNotifyError(
+        'Could not add completed form',
+        err instanceof Error
+          ? err.message
+          : 'Please select a valid JPG, PNG, WebP, or PDF file.'
+      );
+    }
+  };
 
   const handleToggleVoice = () => {
     if (typeof window === 'undefined') return;
@@ -199,8 +224,14 @@ export default function HelperDrawer({
   };
 
   const handleSubmit = async (questionOverride?: string) => {
-    const questionText = (questionOverride ?? input).trim();
+    const questionText =
+      (questionOverride ?? input).trim() ||
+      (completedForm && !completedFormReview
+        ? copy.helperReviewPrompt
+        : '');
     if (!questionText || isSending) return;
+    const formToReview =
+      completedForm && !completedFormReview ? completedForm : null;
 
     idCounterRef.current += 1;
     const userMsg: HelperMessage = {
@@ -226,13 +257,28 @@ export default function HelperDrawer({
           language,
           formContext: analysis,
           verifications,
-          history: [...messages, userMsg],
+          completedForm: formToReview
+            ? {
+                fileData: formToReview.base64Data,
+                mimeType: formToReview.mimeType,
+              }
+            : undefined,
+          completedFormReview: completedFormReview ?? undefined,
+          history: [...messages, userMsg].slice(-6),
         }),
       });
 
-      const data = (await res.json()) as { answer?: string; error?: string };
+      const data = (await res.json()) as {
+        answer?: string;
+        reviewSummary?: string;
+        error?: string;
+      };
       if (!res.ok || !data.answer) {
         throw new Error(data.error || 'Could not get a response from Gov-Copilot.');
+      }
+
+      if (formToReview) {
+        setCompletedFormReview(data.reviewSummary || data.answer);
       }
 
       idCounterRef.current += 1;
@@ -463,9 +509,59 @@ export default function HelperDrawer({
                 e.preventDefault();
                 void handleSubmit();
               }}
-              className="p-4 border-t border-border-subtle bg-surface space-y-2"
+              className="p-4 border-t border-border-subtle bg-surface space-y-2.5"
             >
+              <input
+                ref={completedFormInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                className="hidden"
+                onChange={(e) => {
+                  void handleCompletedFormSelection(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              {completedForm && (
+                <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-sunken px-3 py-2">
+                  <FileText
+                    className="h-4 w-4 shrink-0 text-brand"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-medium text-ink">
+                      {completedForm.fileName}
+                    </p>
+                    <p className="text-[11px] text-ink-subtle">
+                      {completedFormReview
+                        ? copy.helperReviewComplete
+                        : copy.helperReviewReady}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isSending}
+                    onClick={() => {
+                      setCompletedForm(null);
+                      setCompletedFormReview(null);
+                    }}
+                    aria-label={copy.helperRemoveForm}
+                    className="flex items-center justify-center w-8 h-8 rounded-full text-ink-subtle hover:bg-slate-200/70 hover:text-ink disabled:opacity-50 cursor-pointer"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isSending}
+                  onClick={() => completedFormInputRef.current?.click()}
+                  aria-label={copy.helperAttachForm}
+                  title={copy.helperAttachForm}
+                  className="flex items-center justify-center w-11 h-11 rounded-full bg-surface-sunken text-brand ring-1 ring-border-strong hover:bg-slate-200/70 disabled:opacity-50 shrink-0 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Paperclip className="h-4 w-4" aria-hidden="true" />
+                </button>
                 <div className="relative shrink-0">
                   {isListening && (
                     <>
@@ -510,7 +606,11 @@ export default function HelperDrawer({
 
                 <button
                   type="submit"
-                  disabled={!input.trim() || isSending}
+                  disabled={
+                    (!input.trim() &&
+                      !(completedForm && !completedFormReview)) ||
+                    isSending
+                  }
                   aria-label={copy.sendLabel}
                   className="flex items-center justify-center w-11 h-11 rounded-full bg-accent hover:bg-accent-strong text-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
@@ -521,6 +621,9 @@ export default function HelperDrawer({
                   )}
                 </button>
               </div>
+              <p className="text-[11px] leading-relaxed text-ink-subtle">
+                {copy.helperUploadDisclosure}
+              </p>
               {isListening && (
                 <p className="text-xs text-status-wrong font-medium pl-1">
                   {copy.helperMicActive}
