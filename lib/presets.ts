@@ -38,6 +38,26 @@ export const FORM_PRESETS: FormPreset[] = [
     department: 'Department of Immigration & Emigration',
     shortDescription:
       'New or renewal Sri Lankan Ordinary Passport (All Countries / Normal or One-Day Service).',
+    localized: {
+      en: {
+        title: 'Sri Lankan Passport Application (Form K - 35A)',
+        department: 'Department of Immigration & Emigration',
+        shortDescription:
+          'New or renewal Sri Lankan Ordinary Passport (All Countries / Normal or One-Day Service).',
+      },
+      si: {
+        title: 'ශ්‍රී ලංකා ගමන් බලපත්‍ර අයදුම්පත (Form K - 35A)',
+        department: 'ආගමන හා විගමන දෙපාර්තමේන්තුව',
+        shortDescription:
+          'නව ගමන් බලපත්‍රයක් හෝ අලුත් කිරීම සඳහා (සාමාන්‍ය හෝ එක්දින සේවාව).',
+      },
+      ta: {
+        title: 'இலங்கை கடவுச்சீட்டு விண்ணப்பம் (Form K - 35A)',
+        department: 'குடிவரவு மற்றும் குடியகல்வுத் திணைக்களம்',
+        shortDescription:
+          'புதிய அல்லது புதுப்பித்தல் சாதாரண கடவுச்சீட்டு (சாதாரண அல்லது ஒரு நாள் சேவை).',
+      },
+    },
     officialResourceUrl:
       'https://www.immigration.gov.lk/content/files/applications/passport_application.pdf',
     officialResourceType: 'form',
@@ -80,6 +100,26 @@ Typical required supporting documents: Original Birth Certificate + photocopy, C
     department: 'Department for Registration of Persons (DRP)',
     shortDescription:
       'Replace a lost, damaged, or faded NIC, or upgrade an old 9-digit card to the 12-digit Smart NIC.',
+    localized: {
+      en: {
+        title: 'National Identity Card (NIC) Renewal / Duplicate',
+        department: 'Department for Registration of Persons (DRP)',
+        shortDescription:
+          'Replace a lost, damaged, or faded NIC, or upgrade an old 9-digit card to the 12-digit Smart NIC.',
+      },
+      si: {
+        title: 'ජාතික හැඳුනුම්පත අලුත් කිරීම / අනුපිටපත',
+        department: 'පුද්ගලයන් ලියාපදිංචි කිරීමේ දෙපාර්තමේන්තුව (DRP)',
+        shortDescription:
+          'නැතිවූ හෝ හානිවූ හැඳුනුම්පතක් වෙනුවට අලුත් එකක් හෝ ස්මාර්ට් හැඳුනුම්පතක් ලබා ගැනීම.',
+      },
+      ta: {
+        title: 'தேசிய அடையாள அட்டை (NIC) புதுப்பித்தல் / பிரதி',
+        department: 'ஆட்பதிவுத் திணைக்களம் (DRP)',
+        shortDescription:
+          'தொலைந்த அல்லது சேதமடைந்த அடையாள அட்டையை மாற்றவும் அல்லது 12 இலக்க ஸ்மார்ட் NIC பெறவும்.',
+      },
+    },
     officialResourceUrl: 'https://drp.gov.lk/si/assets/formats/application.pdf',
     officialResourceType: 'form',
     typicalFeeNote: 'Certified via Grama Niladhari & Divisional Secretariat',
@@ -120,6 +160,26 @@ Typical required supporting documents: Original Birth Certificate (or certified 
     department: 'Divisional Secretariat / Grama Niladhari Division',
     shortDescription:
       'Official certificate confirming residence period, voter registration, and good character for jobs, banks, or visas.',
+    localized: {
+      en: {
+        title: 'Grama Niladhari Character / Residence Certificate',
+        department: 'Divisional Secretariat / Grama Niladhari Division',
+        shortDescription:
+          'Official certificate confirming residence period, voter registration, and good character for jobs, banks, or visas.',
+      },
+      si: {
+        title: 'ග්‍රාම නිලධාරී පදිංචි හා චරිත සහතිකය',
+        department: 'ප්‍රාදේශීය ලේකම් කාර්යාලය / ග්‍රාම නිලධාරී වසම',
+        shortDescription:
+          'රැකියා, බැංකු හෝ වීසා කටයුතු සඳහා පදිංචිය, ඡන්ද ලියාපදිංචිය සහ චරිතය තහවුරු කිරීම.',
+      },
+      ta: {
+        title: 'கிராம சேவகர் வசிப்பிட மற்றும் நன்னடத்தைச் சான்றிதழ்',
+        department: 'பிரதேச செயலகம் / கிராம சேவகர் பிரிவு',
+        shortDescription:
+          'வேலை, வங்கி அல்லது விசா தேவைகளுக்கு வசிப்பிடம், வாக்காளர் பதிவு மற்றும் நன்னடத்தையை உறுதிப்படுத்தும் சான்றிதழ்.',
+      },
+    },
     officialResourceUrl:
       'https://moha.gov.lk/web/images/2026/Special_Notices/Sin_-_DS4_Instructions.pdf',
     officialResourceType: 'guidance',

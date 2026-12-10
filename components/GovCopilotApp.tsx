@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, MessageSquareText } from 'lucide-react';
 import { motion } from 'motion/react';
 import Header from './Header';
@@ -38,6 +38,10 @@ interface PendingOodWarning {
 
 export default function GovCopilotApp() {
   const [language, setLanguage] = useState<LanguageCode>('en');
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   const [uploadedForm, setUploadedForm] = useState<EncodedFile | null>(null);
   const [activePresetId, setActivePresetId] = useState<FormPreset['id'] | null>(
     null

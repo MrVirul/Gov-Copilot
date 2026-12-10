@@ -49,6 +49,14 @@ export interface FormPreset {
   title: string;
   department: string;
   shortDescription: string;
+  localized: Record<
+    LanguageCode,
+    {
+      title: string;
+      department: string;
+      shortDescription: string;
+    }
+  >;
   officialResourceUrl: string;
   officialResourceType: 'form' | 'guidance';
   typicalFeeNote: string;
