@@ -3,12 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import {
+  CheckCircle2,
+  ChevronDown,
+  ExternalLink,
   FileText,
   Loader2,
   Mic,
   MicOff,
   Paperclip,
   Send,
+  ShieldCheck,
   Volume2,
   VolumeX,
   X,
@@ -27,6 +31,7 @@ import type {
   FormAnalysis,
   FormPreset,
   HelperMessage,
+  HelperSource,
   LanguageCode,
 } from '@/lib/types';
 
@@ -264,12 +269,19 @@ export default function HelperDrawer({
               }
             : undefined,
           completedFormReview: completedFormReview ?? undefined,
-          history: [...messages, userMsg].slice(-6),
+          history: [...messages, userMsg].slice(-6).map((m) => ({
+            id: m.id,
+            role: m.role,
+            text: m.text,
+            timestamp: m.timestamp,
+          })),
         }),
       });
 
       const data = (await res.json()) as {
         answer?: string;
+        sources?: HelperSource[];
+        searchSuggestionsHtml?: string | null;
         reviewSummary?: string;
         error?: string;
       };
@@ -281,6 +293,13 @@ export default function HelperDrawer({
         setCompletedFormReview(data.reviewSummary || data.answer);
       }
 
+      const normalizedSources = Array.isArray(data.sources)
+        ? data.sources.filter(
+            (s): s is HelperSource =>
+              Boolean(s && typeof s.url === 'string' && typeof s.title === 'string')
+          )
+        : [];
+
       idCounterRef.current += 1;
       onAddMessage({
         id: `assistant-${idCounterRef.current}`,
@@ -290,6 +309,12 @@ export default function HelperDrawer({
           hour: '2-digit',
           minute: '2-digit',
         }),
+        sources: normalizedSources,
+        searchSuggestionsHtml:
+          typeof data.searchSuggestionsHtml === 'string' &&
+          data.searchSuggestionsHtml.trim()
+            ? data.searchSuggestionsHtml
+            : null,
       });
     } catch (err) {
       onNotifyError(
@@ -451,6 +476,88 @@ export default function HelperDrawer({
                               </div>
                             )}
                           </div>
+
+                          {!isUser &&
+                            ((msg.sources && msg.sources.length > 0) ||
+                              msg.searchSuggestionsHtml) && (
+                              <div className="w-full mt-1 rounded-xl border border-border-subtle bg-surface/90 px-3 py-2.5 space-y-2 shadow-card">
+                                {msg.sources && msg.sources.length > 0 && (
+                                  <div className="space-y-1.5">
+                                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
+                                      <ShieldCheck
+                                        className="w-3.5 h-3.5 text-status-verified shrink-0"
+                                        aria-hidden="true"
+                                      />
+                                      <span>Verified Official Sources</span>
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {msg.sources.map((source) => (
+                                        <a
+                                          key={source.url}
+                                          href={source.url}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          title={source.title}
+                                          className={`inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 rounded-full border text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                                            source.isOfficialGov
+                                              ? 'bg-emerald-50/95 text-emerald-950 border-emerald-200 ring-1 ring-amber-300/60 hover:bg-emerald-100/80 hover:border-amber-400'
+                                              : 'bg-surface-sunken/80 text-ink-muted border-border-subtle hover:border-border-strong hover:text-ink'
+                                          }`}
+                                        >
+                                          {source.isOfficialGov ? (
+                                            <ShieldCheck
+                                              className="w-3 h-3 text-status-verified shrink-0"
+                                              aria-hidden="true"
+                                            />
+                                          ) : (
+                                            <CheckCircle2
+                                              className="w-3 h-3 text-ink-subtle shrink-0"
+                                              aria-hidden="true"
+                                            />
+                                          )}
+                                          <span className="truncate max-w-[190px]">
+                                            {source.title}
+                                          </span>
+                                          {source.isOfficialGov && (
+                                            <span className="shrink-0 rounded bg-amber-100 px-1 py-0.2 text-[9px] font-bold uppercase tracking-wide text-amber-900">
+                                              .gov.lk
+                                            </span>
+                                          )}
+                                          <ExternalLink
+                                            className="w-2.5 h-2.5 shrink-0 opacity-70"
+                                            aria-hidden="true"
+                                          />
+                                        </a>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {msg.searchSuggestionsHtml && (
+                                  <details
+                                    className={`group ${
+                                      msg.sources && msg.sources.length > 0
+                                        ? 'border-t border-border-subtle/70 pt-1.5'
+                                        : ''
+                                    }`}
+                                  >
+                                    <summary className="flex items-center justify-between gap-2 text-[11px] font-medium text-ink-subtle hover:text-ink cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden">
+                                      <span>Google Search suggestions</span>
+                                      <ChevronDown
+                                        className="w-3.5 h-3.5 transition-transform duration-150 group-open:rotate-180"
+                                        aria-hidden="true"
+                                      />
+                                    </summary>
+                                    <div
+                                      className="mt-2 overflow-x-auto max-w-full rounded-lg bg-canvas/70 p-1.5"
+                                      dangerouslySetInnerHTML={{
+                                        __html: msg.searchSuggestionsHtml,
+                                      }}
+                                    />
+                                  </details>
+                                )}
+                              </div>
+                            )}
 
                           <div className="flex items-center gap-2 px-1 text-[11px] text-ink-subtle font-mono tabular-nums">
                             <span>{msg.timestamp}</span>

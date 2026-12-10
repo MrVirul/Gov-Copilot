@@ -36,11 +36,19 @@ export interface DocumentVerificationResult {
   verifiedAt?: string;
 }
 
+export interface HelperSource {
+  title: string;
+  url: string;
+  isOfficialGov: boolean;
+}
+
 export interface HelperMessage {
   id: string;
   role: 'user' | 'assistant';
   text: string;
   timestamp: string;
+  sources?: HelperSource[];
+  searchSuggestionsHtml?: string | null;
 }
 
 export interface FormPreset {
