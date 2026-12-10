@@ -1,6 +1,6 @@
 'use client';
 
-import { Landmark, MessageSquareText, Trash2 } from 'lucide-react';
+import { MessageSquareText, Trash2 } from 'lucide-react';
 import { LANGUAGE_OPTIONS, UI_COPY } from '@/lib/presets';
 import type { LanguageCode } from '@/lib/types';
 
@@ -163,9 +163,14 @@ export default function Header({
             href="#top"
             className="flex items-center gap-3 min-w-0 rounded-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]"
           >
-            <span className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-[3px] bg-[#015989] text-white shrink-0">
-              <Landmark className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/sri-lanka-emblem.svg"
+              alt="Government of Sri Lanka Emblem"
+              width={36}
+              height={51}
+              className="h-11 sm:h-12 w-auto object-contain shrink-0"
+            />
             <div className="min-w-0">
               <div className="flex items-baseline gap-1.5">
                 <span className="font-display text-lg sm:text-[21px] font-bold tracking-tight text-[#015989] leading-none">
