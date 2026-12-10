@@ -615,12 +615,9 @@ export default function StepUpload({
                       const PresetIcon = meta.icon;
 
                       return (
-                        <button
+                        <div
                           key={preset.id}
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => onAnalyzePreset(preset)}
-                          className={`group w-full flex-1 text-left rounded-lg border border-l-[3px] p-4 flex items-start gap-3.5 disabled:opacity-60 cursor-pointer transition-all duration-150 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                          className={`group w-full flex-1 rounded-lg border border-l-[3px] p-4 transition-all duration-150 hover:shadow-card ${
                             meta.accentBar
                           } ${
                             isActive
@@ -628,45 +625,64 @@ export default function StepUpload({
                               : 'bg-surface border-border-subtle hover:border-border-strong'
                           }`}
                         >
-                          <span
-                            className={`mt-0.5 flex items-center justify-center w-9 h-9 rounded-md shrink-0 ${meta.iconTone}`}
-                            aria-hidden="true"
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => onAnalyzePreset(preset)}
+                            className="w-full text-left flex items-start gap-3.5 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
                           >
-                            <PresetIcon className="w-4.5 h-4.5" />
-                          </span>
+                            <span
+                              className={`mt-0.5 flex items-center justify-center w-9 h-9 rounded-md shrink-0 ${meta.iconTone}`}
+                              aria-hidden="true"
+                            >
+                              <PresetIcon className="w-4.5 h-4.5" />
+                            </span>
 
-                          <div className="space-y-1 min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono text-[11px] font-semibold text-brand bg-surface-sunken px-1.5 py-0.5 rounded border border-border-subtle">
-                                {preset.code}
-                              </span>
-                              <span className="text-[11px] text-ink-subtle truncate">
-                                {t.department}
-                              </span>
+                            <div className="space-y-1 min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-mono text-[11px] font-semibold text-brand bg-surface-sunken px-1.5 py-0.5 rounded border border-border-subtle">
+                                  {preset.code}
+                                </span>
+                                <span className="text-[11px] text-ink-subtle truncate">
+                                  {t.department}
+                                </span>
+                              </div>
+                              <h3 className="text-[15px] font-bold text-brand group-hover:text-accent-strong transition-colors leading-snug">
+                                {t.title}
+                              </h3>
+                              <p className="text-xs text-ink-muted leading-relaxed line-clamp-2">
+                                {t.shortDescription}
+                              </p>
                             </div>
-                            <h3 className="text-[15px] font-bold text-brand group-hover:text-accent-strong transition-colors leading-snug">
-                              {t.title}
-                            </h3>
-                            <p className="text-xs text-ink-muted leading-relaxed line-clamp-2">
-                              {t.shortDescription}
-                            </p>
-                          </div>
 
-                          <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-ink-subtle group-hover:text-brand shrink-0 transition-colors">
-                            {isActive ? (
-                              <Loader2
-                                className="w-4 h-4 animate-spin text-accent-strong"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <ArrowUpRight
-                                className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span className="sr-only">{local.openPreset}</span>
-                          </span>
-                        </button>
+                            <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-ink-subtle group-hover:text-brand shrink-0 transition-colors">
+                              {isActive ? (
+                                <Loader2
+                                  className="w-4 h-4 animate-spin text-accent-strong"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <ArrowUpRight
+                                  className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span className="sr-only">{local.openPreset}</span>
+                            </span>
+                          </button>
+
+                          <a
+                            href={preset.officialResourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2.5 ml-[50px] inline-flex items-center gap-1.5 text-xs font-semibold text-accent-strong underline underline-offset-4 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+                          >
+                            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                            {preset.officialResourceType === 'form'
+                              ? copy.officialFormDownload
+                              : copy.officialGuidanceDownload}
+                          </a>
+                        </div>
                       );
                     })}
                   </div>

@@ -14,6 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { QRCodeSVG } from 'qrcode.react';
 import { computeReadinessScore } from './StepVerification';
 import { UI_COPY } from '@/lib/presets';
 import { fmt } from '@/lib/ui-copy-extra';
@@ -45,6 +46,17 @@ export default function ChecklistPrintModal({
   useFocusTrap(dialogRef, isOpen, onClose);
 
   const metrics = computeReadinessScore(analysis, verifications);
+  const mismatchCount = analysis.requiredDocuments.filter(
+    (doc) => verifications[doc.id]?.status === 'WRONG_DOCUMENT'
+  ).length;
+  const readyForCounter =
+    metrics.verifiedMandatory === metrics.totalMandatory && mismatchCount === 0;
+  const counterSummary = JSON.stringify({
+    v: 1,
+    mandatory: [metrics.verifiedMandatory, metrics.totalMandatory],
+    mismatches: mismatchCount,
+    ready: readyForCounter,
+  });
   const generatedDate = new Date().toLocaleDateString('en-LK', {
     year: 'numeric',
     month: 'long',
@@ -213,6 +225,58 @@ export default function ChecklistPrintModal({
             {/* Paper preview area */}
             <div className="overflow-y-auto scrollbar-thin p-3 sm:p-8 print:p-0 print:overflow-visible">
               <article className="mx-auto w-full max-w-[210mm] bg-white text-ink shadow-elevated ring-1 ring-border-subtle p-6 sm:p-[14mm] space-y-6 print:max-w-none print:shadow-none print:ring-0 print:p-0">
+                {/* Counter triage uses counts only; its QR contains no form or document details. */}
+                <section
+                  aria-label={copy.counterTriageTitle}
+                  className={`flex items-center justify-between gap-4 rounded-lg border-2 p-3 print-break-inside-avoid ${
+                    readyForCounter
+                      ? 'border-status-verified bg-emerald-50'
+                      : 'border-status-attention bg-amber-50'
+                  }`}
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
+                      {copy.counterTriageTitle}
+                    </p>
+                    <p className="text-sm font-bold text-brand">
+                      {copy.precheckedBundle}
+                    </p>
+                    <div className="flex flex-wrap gap-x-3 text-xs font-semibold text-ink">
+                      <span>
+                        {fmt(copy.counterMandatoryProgress, {
+                          verified: metrics.verifiedMandatory,
+                          total: metrics.totalMandatory,
+                        })}
+                      </span>
+                      <span>
+                        {fmt(copy.counterMismatchCount, { count: mismatchCount })}
+                      </span>
+                      <span
+                        className={
+                          readyForCounter
+                            ? 'text-status-verified'
+                            : 'text-status-attention'
+                        }
+                      >
+                        {readyForCounter
+                          ? copy.readyForCounter
+                          : copy.counterReviewRequired}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="shrink-0 rounded bg-white p-1.5 text-center">
+                    <QRCodeSVG
+                      value={counterSummary}
+                      size={72}
+                      level="M"
+                      title={copy.counterQrDescription}
+                    />
+                    <p className="max-w-[72px] text-[8px] leading-tight text-ink-subtle">
+                      {copy.counterQrDescription}
+                    </p>
+                  </div>
+                </section>
+
                 {/* Letterhead */}
                 <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b-2 border-brand">
                   <div className="space-y-1.5 min-w-0">

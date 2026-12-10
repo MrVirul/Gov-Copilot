@@ -58,6 +58,9 @@ export const FORM_PRESETS: FormPreset[] = [
           'புதிய அல்லது புதுப்பித்தல் சாதாரண கடவுச்சீட்டு (சாதாரண அல்லது ஒரு நாள் சேவை).',
       },
     },
+    officialResourceUrl:
+      'https://www.immigration.gov.lk/content/files/applications/passport_application.pdf',
+    officialResourceType: 'form',
     typicalFeeNote: 'Battaramulla Head Office or Regional Offices',
     promptContext: `Official Sri Lankan Government Form: Form K (35A) — Application for a Sri Lankan Passport (Department of Immigration and Emigration, Sri Lanka).
 Key sections on the real form include:
@@ -117,6 +120,8 @@ Typical required supporting documents: Original Birth Certificate + photocopy, C
           'தொலைந்த அல்லது சேதமடைந்த அடையாள அட்டையை மாற்றவும் அல்லது 12 இலக்க ஸ்மார்ட் NIC பெறவும்.',
       },
     },
+    officialResourceUrl: 'https://drp.gov.lk/si/assets/formats/application.pdf',
+    officialResourceType: 'form',
     typicalFeeNote: 'Certified via Grama Niladhari & Divisional Secretariat',
     promptContext: `Official Sri Lankan Government Form: Form D.R.P / 1, 7, 8 — Application for Duplicate / Renewal / Amendment of National Identity Card (Department for Registration of Persons, Sri Lanka).
 Key sections on the real form include:
@@ -175,6 +180,9 @@ Typical required supporting documents: Original Birth Certificate (or certified 
           'வேலை, வங்கி அல்லது விசா தேவைகளுக்கு வசிப்பிடம், வாக்காளர் பதிவு மற்றும் நன்னடத்தையை உறுதிப்படுத்தும் சான்றிதழ்.',
       },
     },
+    officialResourceUrl:
+      'https://moha.gov.lk/web/images/2026/Special_Notices/Sin_-_DS4_Instructions.pdf',
+    officialResourceType: 'guidance',
     typicalFeeNote: 'Issued by local GN Office & counter-signed at Divisional Secretariat',
     promptContext: `Official Sri Lankan Government Form: Form DS 04 — Certificate on Residence and Character Issued by Grama Niladhari (Ministry of Home Affairs / Divisional Secretariat, Sri Lanka).
 Key sections on the real form include:
