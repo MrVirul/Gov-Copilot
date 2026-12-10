@@ -6,6 +6,52 @@ export interface EncodedFile {
 }
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_IMAGE_DIMENSION = 1280;
+const COMPRESS_THRESHOLD_BYTES = 180 * 1024; // Only compress images larger than ~180 KB
+
+async function compressImageDataUrl(
+  dataUrl: string,
+  originalSize: number
+): Promise<{ dataUrl: string; mimeType: string } | null> {
+  if (typeof document === 'undefined' || originalSize <= COMPRESS_THRESHOLD_BYTES) {
+    return null;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(
+          1,
+          MAX_IMAGE_DIMENSION / Math.max(img.width, img.height)
+        );
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(null);
+          return;
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressed = canvas.toDataURL('image/jpeg', 0.82);
+        resolve(
+          compressed.length < dataUrl.length
+            ? { dataUrl: compressed, mimeType: 'image/jpeg' }
+            : null
+        );
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+}
 
 export async function encodeUploadedFile(file: File): Promise<EncodedFile> {
   if (file.size === 0) {
@@ -28,26 +74,40 @@ export async function encodeUploadedFile(file: File): Promise<EncodedFile> {
     throw new Error('Please upload a JPG, PNG, WebP image, or PDF document.');
   }
 
-  return new Promise<EncodedFile>((resolve, reject) => {
+  const rawDataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       const result = typeof reader.result === 'string' ? reader.result : '';
-      const commaIndex = result.indexOf(',');
-      if (commaIndex === -1) {
+      if (!result.includes(',')) {
         reject(new Error('Could not read file contents.'));
         return;
       }
-      const base64Data = result.slice(commaIndex + 1);
-      resolve({
-        base64Data,
-        mimeType: file.type,
-        fileName: file.name,
-        previewUrl: file.type.startsWith('image/') ? result : '',
-      });
+      resolve(result);
     };
     reader.onerror = () => reject(new Error('Failed to read the selected file.'));
     reader.readAsDataURL(file);
   });
+
+  let finalDataUrl = rawDataUrl;
+  let finalMimeType = file.type;
+
+  if (file.type.startsWith('image/')) {
+    const compressed = await compressImageDataUrl(rawDataUrl, file.size);
+    if (compressed) {
+      finalDataUrl = compressed.dataUrl;
+      finalMimeType = compressed.mimeType;
+    }
+  }
+
+  const commaIndex = finalDataUrl.indexOf(',');
+  const base64Data = finalDataUrl.slice(commaIndex + 1);
+
+  return {
+    base64Data,
+    mimeType: finalMimeType,
+    fileName: file.name,
+    previewUrl: finalMimeType.startsWith('image/') ? finalDataUrl : '',
+  };
 }
 
 /**

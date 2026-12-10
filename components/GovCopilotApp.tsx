@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, MessageSquareText } from 'lucide-react';
+import { MessageSquareText } from 'lucide-react';
 import { motion } from 'motion/react';
 import Header from './Header';
 import StepUpload from './StepUpload';
@@ -50,7 +50,6 @@ export default function GovCopilotApp() {
   );
   const [analysis, setAnalysis] = useState<FormAnalysis | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [isReanalyzingLanguage, setIsReanalyzingLanguage] = useState(false);
 
   const [verifications, setVerifications] = useState<
     Record<string, DocumentVerificationResult>
@@ -73,6 +72,7 @@ export default function GovCopilotApp() {
   const [sessionVersion, setSessionVersion] = useState(0);
   const sessionGenerationRef = useRef(0);
   const sessionAbortControllerRef = useRef(new AbortController());
+  const languageRef = useRef(language);
 
   const step2Ref = useRef<HTMLDivElement | null>(null);
   const step3Ref = useRef<HTMLDivElement | null>(null);
@@ -109,7 +109,6 @@ export default function GovCopilotApp() {
     setActivePresetId(null);
     setAnalysis(null);
     setIsAnalyzing(false);
-    setIsReanalyzingLanguage(false);
     setVerifications({});
     setUnmatchedAlert(null);
     setVerifyingTargetId(null);
@@ -127,16 +126,10 @@ export default function GovCopilotApp() {
       lang: LanguageCode;
       presetId?: FormPreset['id'];
       file?: EncodedFile | null;
-      preserveVerifications?: boolean;
     }) => {
       const sessionVersionAtStart = sessionGenerationRef.current;
       const signal = sessionAbortControllerRef.current.signal;
-      const isRetranslate = Boolean(opts.preserveVerifications);
-      if (isRetranslate) {
-        setIsReanalyzingLanguage(true);
-      } else {
-        setIsAnalyzing(true);
-      }
+      setIsAnalyzing(true);
 
       try {
         const res = await fetch('/api/analyze-form', {
@@ -161,19 +154,15 @@ export default function GovCopilotApp() {
         }
 
         setAnalysis(data);
-        if (!opts.preserveVerifications) {
-          setVerifications({});
-          setUnmatchedAlert(null);
-          setHelperMessages([]);
-        }
+        setVerifications({});
+        setUnmatchedAlert(null);
+        setHelperMessages([]);
 
-        if (!isRetranslate) {
-          pushToast(
-            'success',
-            UI_COPY[opts.lang].toastFormReady,
-            fmt(UI_COPY[opts.lang].toastFormReadyMsg, { title: data.formTitle, n: data.requiredDocuments.length })
-          );
-        }
+        pushToast(
+          'success',
+          UI_COPY[opts.lang].toastFormReady,
+          fmt(UI_COPY[opts.lang].toastFormReadyMsg, { title: data.formTitle, n: data.requiredDocuments.length })
+        );
       } catch (err) {
         if (signal.aborted || sessionVersionAtStart !== sessionGenerationRef.current) {
           return;
@@ -186,7 +175,6 @@ export default function GovCopilotApp() {
       } finally {
         if (sessionVersionAtStart === sessionGenerationRef.current) {
           setIsAnalyzing(false);
-          setIsReanalyzingLanguage(false);
         }
       }
     },
@@ -232,17 +220,22 @@ export default function GovCopilotApp() {
       setActivePresetId(null);
       setIsValidatingOodForm(true);
 
-      let oodResult: OodValidationResult;
+      let oodResult: OodValidationResult | null = null;
       try {
         oodResult = await runOodValidation(file, 'GOV_FORM');
       } catch (err) {
         if (sessionVersionAtStart !== sessionGenerationRef.current) return;
+        const msg = err instanceof Error ? err.message : '';
+        if (msg.toLowerCase().includes('rate limit') || msg.includes('429')) {
+          // Fail open on rate-limit spikes so citizens are never blocked by the pre-check
+          await runFormAnalysis({ lang: languageRef.current, file });
+          return;
+        }
         pushToast(
           'error',
           'Document validation failed',
-          err instanceof Error
-            ? err.message
-            : 'Network error while verifying document relevance. Please try again.'
+          msg ||
+            'Network error while verifying document relevance. Please try again.'
         );
         return;
       } finally {
@@ -256,7 +249,7 @@ export default function GovCopilotApp() {
         oodResult.isAllowed &&
         oodResult.confidence >= OOD_CONFIDENCE_THRESHOLD
       ) {
-        await runFormAnalysis({ lang: language, file });
+        await runFormAnalysis({ lang: languageRef.current, file });
       } else {
         setOodWarning({
           result: oodResult,
@@ -265,7 +258,7 @@ export default function GovCopilotApp() {
         });
       }
     },
-    [language, pushToast, runFormAnalysis, runOodValidation]
+    [pushToast, runFormAnalysis, runOodValidation]
   );
 
   const handleAnalyzePreset = async (preset: FormPreset) => {
@@ -286,27 +279,27 @@ export default function GovCopilotApp() {
     await validateAndAnalyzeUploadedForm(uploadedForm);
   };
 
-  const handleLanguageChange = async (nextLang: LanguageCode) => {
+  const handleLanguageChange = (nextLang: LanguageCode) => {
     if (nextLang === language) return;
+    languageRef.current = nextLang;
     setLanguage(nextLang);
-
-    // If a form is already analyzed, refresh the breakdown in the newly chosen language
-    if (analysis && (activePresetId || uploadedForm)) {
-      await runFormAnalysis({
-        lang: nextLang,
-        presetId: activePresetId ?? undefined,
-        file: uploadedForm,
-        preserveVerifications: true,
-      });
-    }
   };
 
   const handleSwitchForm = () => {
+    const nextSessionGeneration = sessionGenerationRef.current + 1;
+    sessionGenerationRef.current = nextSessionGeneration;
+    sessionAbortControllerRef.current.abort();
+    sessionAbortControllerRef.current = new AbortController();
     setAnalysis(null);
+    setIsAnalyzing(false);
     setActivePresetId(null);
     setUploadedForm(null);
     setVerifications({});
     setUnmatchedAlert(null);
+    setVerifyingTargetId(null);
+    setIsValidatingOodForm(false);
+    setOodValidatingTargetId(null);
+    setOodWarning(null);
     setHelperMessages([]);
   };
 
@@ -445,17 +438,22 @@ export default function GovCopilotApp() {
     setOodValidatingTargetId(targetRequirementId ?? '__auto__');
     setUnmatchedAlert(null);
 
-    let oodResult: OodValidationResult;
+    let oodResult: OodValidationResult | null = null;
     try {
       oodResult = await runOodValidation(file, 'SUPPORTING_DOC');
     } catch (err) {
       if (sessionVersionAtStart !== sessionGenerationRef.current) return;
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.toLowerCase().includes('rate limit') || msg.includes('429')) {
+        // Fail open on rate-limit spikes so document verification continues smoothly
+        await executeVerifyFile(file, targetRequirementId);
+        return;
+      }
       pushToast(
         'error',
         'Document validation failed',
-        err instanceof Error
-          ? err.message
-          : 'Network error while verifying document relevance. Please try again.'
+        msg ||
+          'Network error while verifying document relevance. Please try again.'
       );
       return;
     } finally {
@@ -493,7 +491,7 @@ export default function GovCopilotApp() {
     setOodWarning(null);
 
     if (pending.mode === 'GOV_FORM') {
-      void runFormAnalysis({ lang: language, file: pending.file });
+      void runFormAnalysis({ lang: languageRef.current, file: pending.file });
     } else {
       void executeVerifyFile(pending.file, pending.targetRequirementId);
     }
@@ -528,10 +526,9 @@ export default function GovCopilotApp() {
       </a>
       <Header
         language={language}
-        onLanguageChange={(lang) => void handleLanguageChange(lang)}
+        onLanguageChange={handleLanguageChange}
         onOpenHelper={() => setIsHelperOpen(true)}
         onWipeSessionData={handleWipeSessionData}
-        isReanalyzingLanguage={isReanalyzingLanguage}
       />
 
       <ProgressRail
@@ -591,18 +588,10 @@ export default function GovCopilotApp() {
             transition={{ duration: 0.22 }}
             className="space-y-10"
           >
-            {isReanalyzingLanguage && (
-              <div className="flex items-center gap-2.5 px-4 py-3 rounded-[3px] bg-[#e6f3fa] border border-[#0178ba]/30 text-xs font-medium text-[#015989]">
-                <Loader2 className="w-4 h-4 animate-spin text-[#0178ba]" />
-                <span>{copy.retranslating}</span>
-              </div>
-            )}
-
             <div ref={step2Ref} className="scroll-mt-24">
               <StepBreakdown
                 analysis={analysis}
                 language={language}
-                isReanalyzing={isReanalyzingLanguage}
                 onSwitchForm={handleSwitchForm}
               />
             </div>
