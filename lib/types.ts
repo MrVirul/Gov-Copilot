@@ -1,4 +1,4 @@
-export type LanguageCode = 'en' | 'si' | 'ta' | 'singlish';
+export type LanguageCode = 'en' | 'si' | 'ta';
 
 export interface FormFieldExplanation {
   fieldName: string;

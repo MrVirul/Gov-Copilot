@@ -75,7 +75,7 @@ ${recentHistory ? `Recent conversation:\n${recentHistory}\n` : ''}
 Citizen's question: ${question}
 
 Reply in: ${langOption.promptInstruction}
-Keep your answer warm, practical, grounded in the loaded form, and concise (under 110 words, using short bullet points only when helpful). If the citizen asks in Singlish, Sinhala, or Tamil, match their selected language naturally.`,
+Keep your answer warm, practical, grounded in the loaded form, and concise (under 110 words, using short bullet points only when helpful). If the citizen asks in English, Sinhala, or Tamil, match their selected language naturally.`,
       config: {
         systemInstruction:
           'You are RajaSeva Quick Helper, a knowledgeable Sri Lankan civic-service assistant. Give accurate, reassuring, concise answers about Sri Lankan government forms (Passport Form K-35A, NIC DRP forms, Grama Niladhari DS 04 certificates, etc.). Never invent fake fees; advise confirming exact current stamp fees at the Divisional Secretariat or official department website when fees are asked.',

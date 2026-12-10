@@ -417,7 +417,7 @@ export default function RajaSevaApp() {
                   Still unsure about a signature, stamp, or special case?
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300">
-                  Ask RajaSeva in Singlish, Sinhala, Tamil, or English by typing or using your microphone.
+                  Ask RajaSeva in English, Sinhala, or Tamil by typing or using your microphone.
                 </p>
               </div>
               <button
