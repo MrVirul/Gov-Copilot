@@ -270,7 +270,7 @@ Return JSON strictly matching the schema:
     },
     config: {
       systemInstruction:
-        'You are RajaSeva OOD Document Validation Gate, a fast, accurate pre-check classifier for a Sri Lankan civic-tech copilot. Distinguish genuine government forms and official supporting documents from unrelated or casual uploads. Be fair to slightly blurry or handwritten official scans while reliably flagging clearly unrelated images.',
+        'You are Gov-Copilot OOD Document Validation Gate, a fast, accurate pre-check classifier for a Sri Lankan civic-tech copilot. Distinguish genuine government forms and official supporting documents from unrelated or casual uploads. Be fair to slightly blurry or handwritten official scans while reliably flagging clearly unrelated images.',
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,

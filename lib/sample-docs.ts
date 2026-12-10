@@ -109,7 +109,7 @@ export function generateSampleDocumentImage(
 
     ctx.fillStyle = '#64748B';
     ctx.font = '13px sans-serif';
-    ctx.fillText('Sample utility statement generated in-browser for RajaSeva testing.', 32, 488);
+    ctx.fillText('Sample utility statement generated in-browser for Gov-Copilot testing.', 32, 488);
 
     const dataUrl = canvas.toDataURL('image/png');
     return {

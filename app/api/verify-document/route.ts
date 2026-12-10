@@ -105,7 +105,7 @@ Keep feedback concise (1-3 clear, practical sentences).`,
       },
       config: {
         systemInstruction:
-          'You are RajaSeva Document Readiness Verifier. Be honest, practical, and accurate when inspecting document photos. Never approve blurry, unreadable, or mismatched documents as VERIFIED.',
+          'You are Gov-Copilot Document Readiness Verifier. Be honest, practical, and accurate when inspecting document photos. Never approve blurry, unreadable, or mismatched documents as VERIFIED.',
         responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,

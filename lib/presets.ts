@@ -246,7 +246,7 @@ const BASE_UI_COPY: Record<LanguageCode, BaseUiCopy> = {
     helperReviewComplete: 'Review complete — ask a follow-up',
     helperRemoveForm: 'Remove attached form',
     helperUploadDisclosure:
-      'Attached forms are sent to Google Gemini for review and are not saved by RajaSeva. Upload only if you are comfortable sharing the document.',
+      'Attached forms are sent to Google Gemini for review and are not saved by Gov-Copilot. Upload only if you are comfortable sharing the document.',
     helperReviewPrompt:
       'Review my completed form and tell me what appears missing or needs correction.',
     voiceStart: 'Speak question',
@@ -302,7 +302,7 @@ const BASE_UI_COPY: Record<LanguageCode, BaseUiCopy> = {
     helperReviewComplete: 'පරීක්ෂාව අවසන් — තවත් ප්‍රශ්න අසන්න',
     helperRemoveForm: 'අමුණා ඇති පෝරමය ඉවත් කරන්න',
     helperUploadDisclosure:
-      'අමුණන පෝරම Google Gemini මගින් පරීක්ෂා කරයි. RajaSeva ඒවා ගබඩා නොකරයි. ලේඛනය බෙදා ගැනීමට ඔබ එකඟ නම් පමණක් අප්ලෝඩ් කරන්න.',
+      'අමුණන පෝරම Google Gemini මගින් පරීක්ෂා කරයි. Gov-Copilot ඒවා ගබඩා නොකරයි. ලේඛනය බෙදා ගැනීමට ඔබ එකඟ නම් පමණක් අප්ලෝඩ් කරන්න.',
     helperReviewPrompt:
       'මා පුරවා ඇති පෝරමය පරීක්ෂා කර, අඩු හෝ නිවැරදි කළ යුතු දේ කියන්න.',
     voiceStart: 'කතා කරන්න',
@@ -358,7 +358,7 @@ const BASE_UI_COPY: Record<LanguageCode, BaseUiCopy> = {
     helperReviewComplete: 'சரிபார்ப்பு முடிந்தது — தொடர்ந்து கேளுங்கள்',
     helperRemoveForm: 'இணைக்கப்பட்ட படிவத்தை அகற்றவும்',
     helperUploadDisclosure:
-      'இணைக்கப்படும் படிவங்கள் Google Gemini மூலம் சரிபார்க்கப்படும். RajaSeva அவற்றைச் சேமிக்காது. ஆவணத்தைப் பகிர நீங்கள் சம்மதித்தால் மட்டுமே பதிவேற்றவும்.',
+      'இணைக்கப்படும் படிவங்கள் Google Gemini மூலம் சரிபார்க்கப்படும். Gov-Copilot அவற்றைச் சேமிக்காது. ஆவணத்தைப் பகிர நீங்கள் சம்மதித்தால் மட்டுமே பதிவேற்றவும்.',
     helperReviewPrompt:
       'நான் பூர்த்தி செய்த படிவத்தைச் சரிபார்த்து, விடுபட்டவை அல்லது திருத்த வேண்டியவற்றைக் கூறுங்கள்.',
     voiceStart: 'பேசி கேளுங்கள்',

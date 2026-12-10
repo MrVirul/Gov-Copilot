@@ -1,6 +1,6 @@
-# RajaSeva — Sri Lankan GovForm Copilot
+# Gov-Copilot — Sri Lankan GovForm Copilot
 
-**RajaSeva** is a civic-tech web application designed to help Sri Lankan citizens—including non-technical users and Sinhala and Tamil speakers—understand complex government forms, verify their supporting documents before visiting a government office, and export an office-ready checklist.
+**Gov-Copilot** is a civic-tech web application designed to help Sri Lankan citizens—including non-technical users and Sinhala and Tamil speakers—understand complex government forms, verify their supporting documents before visiting a government office, and export an office-ready checklist.
 
 ---
 

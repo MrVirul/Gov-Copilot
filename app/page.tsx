@@ -1,5 +1,5 @@
-import RajaSevaApp from '@/components/RajaSevaApp';
+import GovCopilotApp from '@/components/GovCopilotApp';
 
 export default function HomePage() {
-  return <RajaSevaApp />;
+  return <GovCopilotApp />;
 }
