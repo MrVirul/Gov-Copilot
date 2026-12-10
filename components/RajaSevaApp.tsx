@@ -11,6 +11,7 @@ import ProgressRail from './ProgressRail';
 import MobileActionBar from './MobileActionBar';
 import ChecklistPrintModal from './ChecklistPrintModal';
 import HelperDrawer from './HelperDrawer';
+import OodWarningModal from './OodWarningModal';
 import ToastStack from './ToastStack';
 import { UI_COPY } from '@/lib/presets';
 import { fmt } from '@/lib/ui-copy-extra';
@@ -21,8 +22,19 @@ import type {
   FormPreset,
   HelperMessage,
   LanguageCode,
+  OodValidationMode,
+  OodValidationResult,
   ToastItem,
 } from '@/lib/types';
+
+const OOD_CONFIDENCE_THRESHOLD = 0.6;
+
+interface PendingOodWarning {
+  result: OodValidationResult;
+  mode: OodValidationMode;
+  file: EncodedFile;
+  targetRequirementId?: string;
+}
 
 export default function RajaSevaApp() {
   const [language, setLanguage] = useState<LanguageCode>('en');
@@ -42,6 +54,11 @@ export default function RajaSevaApp() {
   const [verifyingTargetId, setVerifyingTargetId] = useState<string | null>(
     null
   );
+  const [isValidatingOodForm, setIsValidatingOodForm] = useState(false);
+  const [oodValidatingTargetId, setOodValidatingTargetId] = useState<
+    string | null
+  >(null);
+  const [oodWarning, setOodWarning] = useState<PendingOodWarning | null>(null);
 
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [isHelperOpen, setIsHelperOpen] = useState(false);
@@ -130,16 +147,91 @@ export default function RajaSevaApp() {
     [pushToast]
   );
 
+  const runOodValidation = useCallback(
+    async (
+      file: EncodedFile,
+      mode: OodValidationMode
+    ): Promise<OodValidationResult> => {
+      const res = await fetch('/api/validate-ood', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fileData: file.base64Data,
+          mimeType: file.mimeType,
+          fileName: file.fileName,
+          mode,
+          language,
+        }),
+      });
+
+      const data = (await res.json()) as OodValidationResult & {
+        error?: string;
+      };
+      if (!res.ok || typeof data.isAllowed !== 'boolean') {
+        throw new Error(
+          data.error ||
+            'Could not verify document relevance right now. Please try again.'
+        );
+      }
+
+      return data;
+    },
+    [language]
+  );
+
+  const validateAndAnalyzeUploadedForm = useCallback(
+    async (file: EncodedFile) => {
+      setActivePresetId(null);
+      setIsValidatingOodForm(true);
+
+      let oodResult: OodValidationResult;
+      try {
+        oodResult = await runOodValidation(file, 'GOV_FORM');
+      } catch (err) {
+        pushToast(
+          'error',
+          'Document validation failed',
+          err instanceof Error
+            ? err.message
+            : 'Network error while verifying document relevance. Please try again.'
+        );
+        return;
+      } finally {
+        setIsValidatingOodForm(false);
+      }
+
+      if (
+        oodResult.isAllowed &&
+        oodResult.confidence >= OOD_CONFIDENCE_THRESHOLD
+      ) {
+        await runFormAnalysis({ lang: language, file });
+      } else {
+        setOodWarning({
+          result: oodResult,
+          mode: 'GOV_FORM',
+          file,
+        });
+      }
+    },
+    [language, pushToast, runFormAnalysis, runOodValidation]
+  );
+
   const handleAnalyzePreset = async (preset: FormPreset) => {
     setActivePresetId(preset.id);
     setUploadedForm(null);
     await runFormAnalysis({ lang: language, presetId: preset.id });
   };
 
+  const handleSelectFormFile = (file: EncodedFile | null) => {
+    setUploadedForm(file);
+    if (file) {
+      void validateAndAnalyzeUploadedForm(file);
+    }
+  };
+
   const handleAnalyzeUploaded = async () => {
     if (!uploadedForm) return;
-    setActivePresetId(null);
-    await runFormAnalysis({ lang: language, file: uploadedForm });
+    await validateAndAnalyzeUploadedForm(uploadedForm);
   };
 
   const handleLanguageChange = async (nextLang: LanguageCode) => {
@@ -166,7 +258,7 @@ export default function RajaSevaApp() {
     setHelperMessages([]);
   };
 
-  const handleVerifyFile = async (
+  const executeVerifyFile = async (
     file: EncodedFile,
     targetRequirementId?: string
   ) => {
@@ -252,6 +344,64 @@ export default function RajaSevaApp() {
     }
   };
 
+  const handleVerifyFile = async (
+    file: EncodedFile,
+    targetRequirementId?: string
+  ) => {
+    if (!analysis) return;
+    setOodValidatingTargetId(targetRequirementId ?? '__auto__');
+    setUnmatchedAlert(null);
+
+    let oodResult: OodValidationResult;
+    try {
+      oodResult = await runOodValidation(file, 'SUPPORTING_DOC');
+    } catch (err) {
+      pushToast(
+        'error',
+        'Document validation failed',
+        err instanceof Error
+          ? err.message
+          : 'Network error while verifying document relevance. Please try again.'
+      );
+      return;
+    } finally {
+      setOodValidatingTargetId(null);
+    }
+
+    if (
+      oodResult.isAllowed &&
+      oodResult.confidence >= OOD_CONFIDENCE_THRESHOLD
+    ) {
+      await executeVerifyFile(file, targetRequirementId);
+    } else {
+      setOodWarning({
+        result: oodResult,
+        mode: 'SUPPORTING_DOC',
+        file,
+        targetRequirementId,
+      });
+    }
+  };
+
+  const handleOodUploadGovernmentDoc = () => {
+    if (oodWarning?.mode === 'GOV_FORM') {
+      setUploadedForm(null);
+    }
+    setOodWarning(null);
+  };
+
+  const handleOodAnalyzeAnyway = () => {
+    if (!oodWarning) return;
+    const pending = oodWarning;
+    setOodWarning(null);
+
+    if (pending.mode === 'GOV_FORM') {
+      void runFormAnalysis({ lang: language, file: pending.file });
+    } else {
+      void executeVerifyFile(pending.file, pending.targetRequirementId);
+    }
+  };
+
   const handleRemoveVerification = (requirementId: string) => {
     setVerifications((prev) => {
       const next = { ...prev };
@@ -307,9 +457,10 @@ export default function RajaSevaApp() {
             <StepUpload
               language={language}
               isAnalyzing={isAnalyzing}
+              isValidatingOod={isValidatingOodForm}
               activePresetId={activePresetId}
               uploadedForm={uploadedForm}
-              onSelectFile={setUploadedForm}
+              onSelectFile={handleSelectFormFile}
               onAnalyzeUploaded={() => void handleAnalyzeUploaded()}
               onAnalyzePreset={(preset) => void handleAnalyzePreset(preset)}
               onNotifyError={(title, msg) => pushToast('error', title, msg)}
@@ -345,6 +496,7 @@ export default function RajaSevaApp() {
                 verifications={verifications}
                 unmatchedAlert={unmatchedAlert}
                 verifyingTargetId={verifyingTargetId}
+                oodValidatingTargetId={oodValidatingTargetId}
                 onVerifyFile={handleVerifyFile}
                 onRemoveVerification={handleRemoveVerification}
                 onDismissUnmatched={() => setUnmatchedAlert(null)}
@@ -408,6 +560,15 @@ export default function RajaSevaApp() {
         messages={helperMessages}
         onAddMessage={(msg) => setHelperMessages((prev) => [...prev, msg])}
         onNotifyError={(title, msg) => pushToast('error', title, msg)}
+      />
+
+      {/* OOD Document Validation Warning Modal */}
+      <OodWarningModal
+        isOpen={oodWarning !== null}
+        result={oodWarning?.result ?? null}
+        fileName={oodWarning?.file.fileName}
+        onUploadGovernmentDoc={handleOodUploadGovernmentDoc}
+        onAnalyzeAnyway={handleOodAnalyzeAnyway}
       />
 
       {analysis && readiness && (

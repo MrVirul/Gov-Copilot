@@ -36,6 +36,7 @@ interface StepVerificationProps {
   verifications: Record<string, DocumentVerificationResult>;
   unmatchedAlert: DocumentVerificationResult | null;
   verifyingTargetId: string | null;
+  oodValidatingTargetId: string | null;
   onVerifyFile: (file: EncodedFile, targetRequirementId?: string) => Promise<void>;
   onRemoveVerification: (requirementId: string) => void;
   onDismissUnmatched: () => void;
@@ -96,6 +97,7 @@ export default function StepVerification({
   verifications,
   unmatchedAlert,
   verifyingTargetId,
+  oodValidatingTargetId,
   onVerifyFile,
   onRemoveVerification,
   onDismissUnmatched,
@@ -159,7 +161,8 @@ export default function StepVerification({
     }
   };
 
-  const isVerifyingAny = verifyingTargetId !== null;
+  const isVerifyingAny =
+    verifyingTargetId !== null || oodValidatingTargetId !== null;
 
   const openRowPicker = (docId: string, camera: boolean) => {
     setPendingRowId(docId);
@@ -328,7 +331,8 @@ export default function StepVerification({
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-full bg-brand/10 text-brand flex items-center justify-center shrink-0">
-                {verifyingTargetId === '__auto__' ? (
+                {oodValidatingTargetId === '__auto__' ||
+                verifyingTargetId === '__auto__' ? (
                   <Loader2 className="w-5 h-5 animate-spin text-accent" aria-hidden="true" />
                 ) : (
                   <Upload className="w-5 h-5" aria-hidden="true" />
@@ -336,9 +340,11 @@ export default function StepVerification({
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-brand">
-                  {verifyingTargetId === '__auto__'
-                    ? copy.inspectingDoc
-                    : copy.autoMatchDropTitle}
+                  {oodValidatingTargetId === '__auto__'
+                    ? 'Verifying document relevance...'
+                    : verifyingTargetId === '__auto__'
+                      ? copy.inspectingDoc
+                      : copy.autoMatchDropTitle}
                 </p>
                 <p className="text-xs text-ink-muted mt-0.5">{copy.autoMatchDropHint}</p>
               </div>
@@ -413,10 +419,11 @@ export default function StepVerification({
       <ul className="space-y-3">
         {analysis.requiredDocuments.map((doc) => {
           const result = verifications[doc.id];
+          const isValidatingRow = oodValidatingTargetId === doc.id;
           const isCheckingRow = verifyingTargetId === doc.id;
 
           const state: 'pending' | 'verifying' | 'VERIFIED' | 'NEEDS_ATTENTION' | 'WRONG_DOCUMENT' =
-            isCheckingRow ? 'verifying' : (result?.status ?? 'pending');
+            isCheckingRow || isValidatingRow ? 'verifying' : (result?.status ?? 'pending');
 
           const meta = {
             pending: { label: copy.statusPending, icon: CircleDashed, text: 'text-ink-subtle', badge: 'bg-surface-sunken ring-border-subtle', card: 'border-border-subtle', bar: 'bg-border-strong' },
@@ -503,7 +510,12 @@ export default function StepVerification({
                           : 'bg-brand text-white ring-brand hover:bg-brand-soft'
                       }`}
                     >
-                      {isCheckingRow ? (
+                      {isValidatingRow ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                          <span>Verifying document relevance...</span>
+                        </>
+                      ) : isCheckingRow ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                           <span>{copy.checkingLabel}</span>
