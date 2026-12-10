@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   GoogleGenAI,
   ThinkingLevel,
@@ -8,13 +10,76 @@ import {
 export const GEMINI_MODEL = 'gemini-4-hydrogen';
 export const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 
-export function getGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+const PLACEHOLDER_KEY = 'MY_GEMINI_API_KEY';
+
+function parseEnvValue(rawValue: string): string {
+  const trimmed = rawValue.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2)
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed.replace(/\s+#.*$/, '').trim();
+}
+
+function readGeminiApiKeyFromRootEnv(): string | undefined {
+  const candidatePaths = [
+    path.resolve(process.cwd(), '.env'),
+    // Fallback when running from Next.js standalone output (.next/standalone)
+    path.resolve(process.cwd(), '..', '..', '.env'),
+  ];
+
+  for (const envPath of candidatePaths) {
+    if (!fs.existsSync(envPath)) {
+      continue;
+    }
+
+    try {
+      const content = fs.readFileSync(envPath, 'utf8');
+      for (const rawLine of content.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith('#')) {
+          continue;
+        }
+        const match = /^(?:export\s+)?GEMINI_API_KEY\s*=\s*(.*)$/.exec(line);
+        if (match) {
+          const parsed = parseEnvValue(match[1]);
+          if (parsed && parsed !== PLACEHOLDER_KEY) {
+            return parsed;
+          }
+        }
+      }
+    } catch {
+      // Ignore unreadable candidate path and try the next one
+    }
+  }
+
+  return undefined;
+}
+
+export function getGeminiApiKey(): string {
+  let apiKey = process.env.GEMINI_API_KEY?.trim();
+
+  if (!apiKey || apiKey === PLACEHOLDER_KEY) {
+    const rootEnvKey = readGeminiApiKeyFromRootEnv();
+    if (rootEnvKey) {
+      process.env.GEMINI_API_KEY = rootEnvKey;
+      apiKey = rootEnvKey;
+    }
+  }
+
+  if (!apiKey || apiKey === PLACEHOLDER_KEY) {
     throw new GeminiConfigError(
-      'Gemini API key is not configured on the server. Please add GEMINI_API_KEY in Settings > Secrets.'
+      'Gemini API key is not configured on the server. Please set GEMINI_API_KEY in the root .env file.'
     );
   }
+
+  return apiKey;
+}
+
+export function getGeminiClient(): GoogleGenAI {
+  const apiKey = getGeminiApiKey();
 
   return new GoogleGenAI({
     apiKey,
@@ -110,7 +175,7 @@ export function formatGeminiApiError(error: unknown): {
     return {
       status: 403,
       message:
-        'The configured Gemini API key was rejected. Please verify GEMINI_API_KEY in Settings > Secrets.',
+        'The configured Gemini API key was rejected. Please verify GEMINI_API_KEY in the root .env file.',
     };
   }
 

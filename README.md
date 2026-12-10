@@ -43,7 +43,7 @@
    ```bash
    npm install
    ```
-2. Configure environment variables (copy `.env.example` to `.env.local` and set your key):
+2. Configure environment variables (copy `.env.example` to `.env` or `.env.local` in the project root and set your key):
    ```bash
    GEMINI_API_KEY="your_gemini_api_key"
    ```
