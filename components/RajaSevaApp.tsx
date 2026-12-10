@@ -1,21 +1,20 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
-import {
-  CheckCircle2,
-  Loader2,
-  MessageSquareText,
-  ShieldCheck,
-} from 'lucide-react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Loader2, MessageSquareText } from 'lucide-react';
 import { motion } from 'motion/react';
 import Header from './Header';
 import StepUpload from './StepUpload';
 import StepBreakdown from './StepBreakdown';
-import StepVerification from './StepVerification';
+import StepVerification, { computeReadinessScore } from './StepVerification';
+import ProgressRail from './ProgressRail';
+import MobileActionBar from './MobileActionBar';
 import ChecklistPrintModal from './ChecklistPrintModal';
 import HelperDrawer from './HelperDrawer';
+import OodWarningModal from './OodWarningModal';
 import ToastStack from './ToastStack';
 import { UI_COPY } from '@/lib/presets';
+import { fmt } from '@/lib/ui-copy-extra';
 import type { EncodedFile } from '@/lib/sample-docs';
 import type {
   DocumentVerificationResult,
@@ -23,8 +22,19 @@ import type {
   FormPreset,
   HelperMessage,
   LanguageCode,
+  OodValidationMode,
+  OodValidationResult,
   ToastItem,
 } from '@/lib/types';
+
+const OOD_CONFIDENCE_THRESHOLD = 0.6;
+
+interface PendingOodWarning {
+  result: OodValidationResult;
+  mode: OodValidationMode;
+  file: EncodedFile;
+  targetRequirementId?: string;
+}
 
 export default function RajaSevaApp() {
   const [language, setLanguage] = useState<LanguageCode>('en');
@@ -44,6 +54,11 @@ export default function RajaSevaApp() {
   const [verifyingTargetId, setVerifyingTargetId] = useState<string | null>(
     null
   );
+  const [isValidatingOodForm, setIsValidatingOodForm] = useState(false);
+  const [oodValidatingTargetId, setOodValidatingTargetId] = useState<
+    string | null
+  >(null);
+  const [oodWarning, setOodWarning] = useState<PendingOodWarning | null>(null);
 
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [isHelperOpen, setIsHelperOpen] = useState(false);
@@ -114,14 +129,14 @@ export default function RajaSevaApp() {
         if (!isRetranslate) {
           pushToast(
             'success',
-            'Form breakdown ready',
-            `Analyzed ${data.formTitle} with ${data.requiredDocuments.length} required documents.`
+            UI_COPY[opts.lang].toastFormReady,
+            fmt(UI_COPY[opts.lang].toastFormReadyMsg, { title: data.formTitle, n: data.requiredDocuments.length })
           );
         }
       } catch (err) {
         pushToast(
           'error',
-          'Analysis failed',
+          UI_COPY[opts.lang].toastAnalysisFailed,
           err instanceof Error ? err.message : 'Unexpected error occurred.'
         );
       } finally {
@@ -132,16 +147,91 @@ export default function RajaSevaApp() {
     [pushToast]
   );
 
+  const runOodValidation = useCallback(
+    async (
+      file: EncodedFile,
+      mode: OodValidationMode
+    ): Promise<OodValidationResult> => {
+      const res = await fetch('/api/validate-ood', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fileData: file.base64Data,
+          mimeType: file.mimeType,
+          fileName: file.fileName,
+          mode,
+          language,
+        }),
+      });
+
+      const data = (await res.json()) as OodValidationResult & {
+        error?: string;
+      };
+      if (!res.ok || typeof data.isAllowed !== 'boolean') {
+        throw new Error(
+          data.error ||
+            'Could not verify document relevance right now. Please try again.'
+        );
+      }
+
+      return data;
+    },
+    [language]
+  );
+
+  const validateAndAnalyzeUploadedForm = useCallback(
+    async (file: EncodedFile) => {
+      setActivePresetId(null);
+      setIsValidatingOodForm(true);
+
+      let oodResult: OodValidationResult;
+      try {
+        oodResult = await runOodValidation(file, 'GOV_FORM');
+      } catch (err) {
+        pushToast(
+          'error',
+          'Document validation failed',
+          err instanceof Error
+            ? err.message
+            : 'Network error while verifying document relevance. Please try again.'
+        );
+        return;
+      } finally {
+        setIsValidatingOodForm(false);
+      }
+
+      if (
+        oodResult.isAllowed &&
+        oodResult.confidence >= OOD_CONFIDENCE_THRESHOLD
+      ) {
+        await runFormAnalysis({ lang: language, file });
+      } else {
+        setOodWarning({
+          result: oodResult,
+          mode: 'GOV_FORM',
+          file,
+        });
+      }
+    },
+    [language, pushToast, runFormAnalysis, runOodValidation]
+  );
+
   const handleAnalyzePreset = async (preset: FormPreset) => {
     setActivePresetId(preset.id);
     setUploadedForm(null);
     await runFormAnalysis({ lang: language, presetId: preset.id });
   };
 
+  const handleSelectFormFile = (file: EncodedFile | null) => {
+    setUploadedForm(file);
+    if (file) {
+      void validateAndAnalyzeUploadedForm(file);
+    }
+  };
+
   const handleAnalyzeUploaded = async () => {
     if (!uploadedForm) return;
-    setActivePresetId(null);
-    await runFormAnalysis({ lang: language, file: uploadedForm });
+    await validateAndAnalyzeUploadedForm(uploadedForm);
   };
 
   const handleLanguageChange = async (nextLang: LanguageCode) => {
@@ -168,7 +258,7 @@ export default function RajaSevaApp() {
     setHelperMessages([]);
   };
 
-  const handleVerifyFile = async (
+  const executeVerifyFile = async (
     file: EncodedFile,
     targetRequirementId?: string
   ) => {
@@ -227,10 +317,10 @@ export default function RajaSevaApp() {
               ? 'info'
               : 'error',
           data.status === 'VERIFIED'
-            ? `Verified: ${matchedDoc.docName}`
+            ? fmt(copy.toastVerified, { name: matchedDoc.docName })
             : data.status === 'NEEDS_ATTENTION'
-              ? `Needs attention: ${matchedDoc.docName}`
-              : `Document mismatch: ${matchedDoc.docName}`,
+              ? fmt(copy.toastAttention, { name: matchedDoc.docName })
+              : fmt(copy.toastMismatch, { name: matchedDoc.docName }),
           data.feedback
         );
       } else if (targetRequirementId) {
@@ -238,19 +328,77 @@ export default function RajaSevaApp() {
           ...prev,
           [targetRequirementId]: enriched,
         }));
-        pushToast('error', 'Wrong document uploaded', data.feedback);
+        pushToast('error', copy.toastWrongUpload, data.feedback);
       } else {
         setUnmatchedAlert(enriched);
-        pushToast('error', 'Document did not match checklist', data.feedback);
+        pushToast('error', copy.toastNoMatch, data.feedback);
       }
     } catch (err) {
       pushToast(
         'error',
-        'Document check failed',
+        copy.toastCheckFailed,
         err instanceof Error ? err.message : 'Please try uploading again.'
       );
     } finally {
       setVerifyingTargetId(null);
+    }
+  };
+
+  const handleVerifyFile = async (
+    file: EncodedFile,
+    targetRequirementId?: string
+  ) => {
+    if (!analysis) return;
+    setOodValidatingTargetId(targetRequirementId ?? '__auto__');
+    setUnmatchedAlert(null);
+
+    let oodResult: OodValidationResult;
+    try {
+      oodResult = await runOodValidation(file, 'SUPPORTING_DOC');
+    } catch (err) {
+      pushToast(
+        'error',
+        'Document validation failed',
+        err instanceof Error
+          ? err.message
+          : 'Network error while verifying document relevance. Please try again.'
+      );
+      return;
+    } finally {
+      setOodValidatingTargetId(null);
+    }
+
+    if (
+      oodResult.isAllowed &&
+      oodResult.confidence >= OOD_CONFIDENCE_THRESHOLD
+    ) {
+      await executeVerifyFile(file, targetRequirementId);
+    } else {
+      setOodWarning({
+        result: oodResult,
+        mode: 'SUPPORTING_DOC',
+        file,
+        targetRequirementId,
+      });
+    }
+  };
+
+  const handleOodUploadGovernmentDoc = () => {
+    if (oodWarning?.mode === 'GOV_FORM') {
+      setUploadedForm(null);
+    }
+    setOodWarning(null);
+  };
+
+  const handleOodAnalyzeAnyway = () => {
+    if (!oodWarning) return;
+    const pending = oodWarning;
+    setOodWarning(null);
+
+    if (pending.mode === 'GOV_FORM') {
+      void runFormAnalysis({ lang: language, file: pending.file });
+    } else {
+      void executeVerifyFile(pending.file, pending.targetRequirementId);
     }
   };
 
@@ -262,14 +410,25 @@ export default function RajaSevaApp() {
     });
   };
 
-  const currentStep = !analysis
+  const readiness = useMemo(
+    () => (analysis ? computeReadinessScore(analysis, verifications) : null),
+    [analysis, verifications]
+  );
+
+  const currentStep: 1 | 2 | 3 = !analysis
     ? 1
     : Object.keys(verifications).length > 0
       ? 3
       : 2;
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#F8FAFC]">
+    <div id="top" className="min-h-screen flex flex-col bg-canvas">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-accent focus:text-white focus:font-semibold focus:shadow-elevated"
+      >
+        {copy.skipToContent}
+      </a>
       <Header
         language={language}
         onLanguageChange={(lang) => void handleLanguageChange(lang)}
@@ -277,84 +436,18 @@ export default function RajaSevaApp() {
         isReanalyzingLanguage={isReanalyzingLanguage}
       />
 
-      {/* Civic Trust & 3-Step Workflow Strip */}
-      <div className="no-print bg-white border-b border-slate-200">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Privacy-First Guarantee (clean unboxed civic notice) */}
-          <div className="flex items-center gap-2 text-xs text-slate-600">
-            <ShieldCheck
-              className="w-4 h-4 text-emerald-700 shrink-0"
-              aria-hidden="true"
-            />
-            <span>{copy.privacyNotice}</span>
-          </div>
-
-          {/* 3-Step Guided Progress Indicator */}
-          <ol className="flex items-center gap-3 sm:gap-5 text-xs overflow-x-auto">
-            <li>
-              <button
-                type="button"
-                onClick={handleSwitchForm}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-                  currentStep === 1
-                    ? 'font-semibold text-[#0F2942]'
-                    : 'text-emerald-700 font-medium hover:text-[#0F2942]'
-                }`}
-              >
-                {analysis && (
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                )}
-                <span>{copy.step1Label}</span>
-              </button>
-            </li>
-            <li className="text-slate-300" aria-hidden="true">
-              /
-            </li>
-            <li>
-              <button
-                type="button"
-                disabled={!analysis}
-                onClick={() =>
-                  step2Ref.current?.scrollIntoView({ behavior: 'smooth' })
-                }
-                className={`whitespace-nowrap transition-colors ${
-                  !analysis
-                    ? 'text-slate-400 cursor-not-allowed'
-                    : currentStep >= 2
-                      ? 'font-semibold text-[#0F2942] cursor-pointer'
-                      : 'text-slate-600 cursor-pointer'
-                }`}
-              >
-                {copy.step2Label}
-              </button>
-            </li>
-            <li className="text-slate-300" aria-hidden="true">
-              /
-            </li>
-            <li>
-              <button
-                type="button"
-                disabled={!analysis}
-                onClick={() =>
-                  step3Ref.current?.scrollIntoView({ behavior: 'smooth' })
-                }
-                className={`whitespace-nowrap transition-colors ${
-                  !analysis
-                    ? 'text-slate-400 cursor-not-allowed'
-                    : currentStep === 3
-                      ? 'font-semibold text-[#D97706] cursor-pointer'
-                      : 'text-slate-600 hover:text-[#0F2942] cursor-pointer'
-                }`}
-              >
-                {copy.step3Label}
-              </button>
-            </li>
-          </ol>
-        </div>
-      </div>
+      <ProgressRail
+        language={language}
+        hasAnalysis={Boolean(analysis)}
+        currentStep={currentStep}
+        readinessScore={readiness?.score ?? null}
+        onGoStep1={handleSwitchForm}
+        onGoStep2={() => step2Ref.current?.scrollIntoView({ behavior: 'smooth' })}
+        onGoStep3={() => step3Ref.current?.scrollIntoView({ behavior: 'smooth' })}
+      />
 
       {/* Main Content Area */}
-      <main className="no-print flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
+      <main id="main-content" tabIndex={-1} className="focus:outline-none no-print flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10 pb-28 md:pb-10">
         {!analysis ? (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -364,9 +457,10 @@ export default function RajaSevaApp() {
             <StepUpload
               language={language}
               isAnalyzing={isAnalyzing}
+              isValidatingOod={isValidatingOodForm}
               activePresetId={activePresetId}
               uploadedForm={uploadedForm}
-              onSelectFile={setUploadedForm}
+              onSelectFile={handleSelectFormFile}
               onAnalyzeUploaded={() => void handleAnalyzeUploaded()}
               onAnalyzePreset={(preset) => void handleAnalyzePreset(preset)}
               onNotifyError={(title, msg) => pushToast('error', title, msg)}
@@ -382,7 +476,7 @@ export default function RajaSevaApp() {
             {isReanalyzingLanguage && (
               <div className="flex items-center gap-2.5 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900">
                 <Loader2 className="w-4 h-4 animate-spin text-[#D97706]" />
-                <span>Translating form breakdown into your selected language…</span>
+                <span>{copy.retranslating}</span>
               </div>
             )}
 
@@ -402,6 +496,7 @@ export default function RajaSevaApp() {
                 verifications={verifications}
                 unmatchedAlert={unmatchedAlert}
                 verifyingTargetId={verifyingTargetId}
+                oodValidatingTargetId={oodValidatingTargetId}
                 onVerifyFile={handleVerifyFile}
                 onRemoveVerification={handleRemoveVerification}
                 onDismissUnmatched={() => setUnmatchedAlert(null)}
@@ -414,10 +509,10 @@ export default function RajaSevaApp() {
             <div className="bg-[#0F2942] text-white rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <h3 className="text-base font-semibold">
-                  Still unsure about a signature, stamp, or special case?
+                  {copy.helperCtaTitle}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300">
-                  Ask RajaSeva in Singlish, Sinhala, Tamil, or English by typing or using your microphone.
+                  {copy.helperCtaSub}
                 </p>
               </div>
               <button
@@ -437,9 +532,9 @@ export default function RajaSevaApp() {
       <footer className="no-print border-t border-slate-200 bg-white mt-auto">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
           <p>
-            RajaSeva — Sri Lankan GovForm Copilot · Civic-tech guidance tool (verify official fees with the relevant department).
+            {copy.footerNote}
           </p>
-          <p>Zero server storage · In-memory processing only</p>
+          <p>{copy.footerStorage}</p>
         </div>
       </footer>
 
@@ -447,6 +542,7 @@ export default function RajaSevaApp() {
       {analysis && (
         <ChecklistPrintModal
           isOpen={isChecklistOpen}
+          language={language}
           onClose={() => setIsChecklistOpen(false)}
           analysis={analysis}
           verifications={verifications}
@@ -466,8 +562,33 @@ export default function RajaSevaApp() {
         onNotifyError={(title, msg) => pushToast('error', title, msg)}
       />
 
+      {/* OOD Document Validation Warning Modal */}
+      <OodWarningModal
+        isOpen={oodWarning !== null}
+        result={oodWarning?.result ?? null}
+        fileName={oodWarning?.file.fileName}
+        onUploadGovernmentDoc={handleOodUploadGovernmentDoc}
+        onAnalyzeAnyway={handleOodAnalyzeAnyway}
+      />
+
+      {analysis && readiness && (
+        <MobileActionBar
+          language={language}
+          readinessScore={readiness.score}
+          onOpenChecklist={() => setIsChecklistOpen(true)}
+          onOpenHelper={() => setIsHelperOpen(true)}
+          onGoVerify={() =>
+            step3Ref.current?.scrollIntoView({ behavior: 'smooth' })
+          }
+        />
+      )}
+
       {/* Toast Notifications */}
-      <ToastStack toasts={toasts} onDismiss={dismissToast} />
+      <ToastStack
+        toasts={toasts}
+        onDismiss={dismissToast}
+        dismissLabel={copy.dismissLabel}
+      />
     </div>
   );
 }

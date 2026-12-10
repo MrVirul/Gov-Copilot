@@ -1,14 +1,56 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import {
+  IBM_Plex_Mono,
+  Noto_Sans_Sinhala,
+  Noto_Sans_Tamil,
+  Plus_Jakarta_Sans,
+  Public_Sans,
+} from 'next/font/google';
 import './globals.css';
+
+const publicSans = Public_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-public-sans',
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  display: 'swap',
+  variable: '--font-jakarta',
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-plex-mono',
+});
+
+const notoSinhala = Noto_Sans_Sinhala({
+  subsets: ['sinhala'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-noto-sinhala',
+});
+
+const notoTamil = Noto_Sans_Tamil({
+  subsets: ['tamil'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-noto-tamil',
+});
 
 export const metadata: Metadata = {
   title: 'RajaSeva — Sri Lankan GovForm Copilot',
   description:
-    'Decode Sri Lankan government forms, verify supporting documents before visiting a government office, and generate an office-ready checklist in English, Sinhala, Tamil, or Singlish.',
+    'Decode Sri Lankan government forms, verify supporting documents before visiting a government office, and generate an office-ready checklist in English, Sinhala, or Tamil.',
   openGraph: {
     title: 'RajaSeva — Sri Lankan GovForm Copilot',
     description:
-      'Decode Sri Lankan government forms, verify supporting documents, and generate an office-ready checklist in English, Sinhala, Tamil, or Singlish.',
+      'Decode Sri Lankan government forms, verify supporting documents, and generate an office-ready checklist in English, Sinhala, or Tamil.',
     type: 'website',
   },
   twitter: {
@@ -19,24 +61,26 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: '#0B2545',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+const fontVars = [
+  publicSans.variable,
+  jakarta.variable,
+  plexMono.variable,
+  notoSinhala.variable,
+  notoTamil.variable,
+].join(' ');
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={fontVars}>
       <body
         suppressHydrationWarning
-        className="font-sans antialiased bg-[#F8FAFC] text-[#0F172A] selection:bg-[#D97706]/20 selection:text-[#0F2942]"
+        className="font-sans antialiased bg-canvas text-ink selection:bg-accent/20 selection:text-brand"
       >
         {children}
       </body>

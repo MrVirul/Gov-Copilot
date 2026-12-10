@@ -1,4 +1,4 @@
-export type LanguageCode = 'en' | 'si' | 'ta' | 'singlish';
+export type LanguageCode = 'en' | 'si' | 'ta';
 
 export interface FormFieldExplanation {
   fieldName: string;
@@ -59,4 +59,20 @@ export interface ToastItem {
   type: 'error' | 'success' | 'info';
   title: string;
   message: string;
+}
+
+export type OodValidationMode = 'GOV_FORM' | 'SUPPORTING_DOC';
+
+export interface OodValidationFileInput {
+  fileData: string;
+  mimeType: string;
+  fileName?: string;
+}
+
+export interface OodValidationResult {
+  isAllowed: boolean;
+  confidence: number;
+  documentTypeDetected: string;
+  warningTitle: string;
+  warningMessage: string;
 }

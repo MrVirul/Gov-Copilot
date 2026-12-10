@@ -167,7 +167,7 @@ ${reviewInstruction}
 Citizen's question: ${citizenQuestion}
 
 Reply in: ${langOption.promptInstruction}
-Keep your answer warm, practical, and concise (under 160 words, using short bullet points when helpful). If the citizen asks in Singlish, Sinhala, or Tamil, match their selected language naturally.`;
+Keep your answer warm, practical, and concise (under 160 words, using short bullet points when helpful). If the citizen asks in English, Sinhala, or Tamil, match their selected language naturally.`;
 
     const parts: Array<
       | { text: string }

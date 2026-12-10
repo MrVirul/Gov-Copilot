@@ -1,3 +1,4 @@
+import { EXTRA_COPY, type ExtraCopy } from './ui-copy-extra';
 import type { FormPreset, LanguageCode } from './types';
 
 export const LANGUAGE_OPTIONS: {
@@ -26,13 +27,6 @@ export const LANGUAGE_OPTIONS: {
     speechLang: 'ta-LK',
     promptInstruction:
       'Natural, polite, easy-to-understand Sri Lankan Tamil script (தமிழ்) that everyday citizens immediately understand.',
-  },
-  {
-    code: 'singlish',
-    label: 'Singlish',
-    speechLang: 'en-LK',
-    promptInstruction:
-      'Friendly, natural Sri Lankan Singlish (conversational Sinhala written in English letters mixed with common English terms like "NIC eka", "Grama Niladhari sign eka", "original copy eka aran yanna"). Clear, respectful, and immediately readable.',
   },
 ];
 
@@ -74,11 +68,6 @@ Typical required supporting documents: Original Birth Certificate + photocopy, C
         'புகைப்படத்தை படிவத்தில் ஒட்ட வேண்டுமா?',
         'ஒரு நாள் சேவைக்கு என்ன ஆவணங்கள் தேவை?',
       ],
-      singlish: [
-        'Mekata Grama Niladhari sign eka oneda?',
-        'Studio photo eka form eke alawanna oneda?',
-        'One-Day service ekata wena documents oneda?',
-      ],
     },
   },
   {
@@ -117,11 +106,6 @@ Typical required supporting documents: Original Birth Certificate (or certified 
         'கிராம சேவகர் மற்றும் பிரதேச செயலாளர் கையொப்பம் தேவையா?',
         'முகவரி சான்றுக்கு எந்த பில்கள் ஏற்றுக்கொள்ளப்படும்?',
       ],
-      singlish: [
-        'NIC eka kadila witharak nam police report ekak oneda?',
-        'Mekata Grama Niladhari sign eka oneda?',
-        'Address proof walata mona utility bill da ganne?',
-      ],
     },
   },
   {
@@ -159,16 +143,11 @@ Typical required supporting documents: Original National Identity Card (NIC) + p
         'வாக்காளர் பட்டியலில் பெயர் இல்லையென்றால் என்ன செய்வது?',
         'பெற்றோர் பெயரில் உள்ள மின்சார பில் செல்லுபடியாகுமா?',
       ],
-      singlish: [
-        'GN sign kalata passe Divisional Secretary counter-sign ekath oneda?',
-        'Voter list eke mage nama naththam mokada karanne?',
-        'Ammage hari thaththage hari namata thiyena bill ekak puluwanda?',
-      ],
     },
   },
 ];
 
-export interface UiCopy {
+interface BaseUiCopy {
   tagline: string;
   privacyNotice: string;
   askHelper: string;
@@ -220,7 +199,7 @@ export interface UiCopy {
   statusPending: string;
 }
 
-export const UI_COPY: Record<LanguageCode, UiCopy> = {
+const BASE_UI_COPY: Record<LanguageCode, BaseUiCopy> = {
   en: {
     tagline: 'Sri Lankan GovForm Copilot',
     privacyNotice:
@@ -260,8 +239,8 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     printChecklistBtn: 'Office Visit Checklist',
     startOverBtn: 'Switch Form',
     helperTitle: 'Quick Form Helper',
-    helperSubtitle: 'Ask in English, Sinhala, Tamil, or Singlish — by text or voice.',
-    helperPlaceholder: 'Ask e.g. "Mekata Grama Niladhari sign eka oneda?"',
+    helperSubtitle: 'Ask in English, Sinhala, or Tamil — by text or voice.',
+    helperPlaceholder: 'Ask e.g. "Do I need a Grama Niladhari signature for this form?"',
     helperAttachForm: 'Attach a completed form to review',
     helperReviewReady: 'Ready to review',
     helperReviewComplete: 'Review complete — ask a follow-up',
@@ -316,7 +295,7 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     printChecklistBtn: 'කාර්යාල ලැයිස්තුව මුද්‍රණය',
     startOverBtn: 'වෙනත් පෝරමයක්',
     helperTitle: 'ඉක්මන් පෝරම සහායක',
-    helperSubtitle: 'සිංහල, දෙමළ, ඉංග්‍රීසි හෝ සිංග්ලිෂ් වලින් ටයිප් කර හෝ කතා කර අසන්න.',
+    helperSubtitle: 'සිංහල, දෙමළ හෝ ඉංග්‍රීසි වලින් ටයිප් කර හෝ කතා කර අසන්න.',
     helperPlaceholder: 'උදා: "මේකට ග්‍රාම නිලධාරී අත්සන ඕනෙද?"',
     helperAttachForm: 'පුරවා අවසන් කළ පෝරමය අමුණන්න',
     helperReviewReady: 'පරීක්ෂා කිරීමට සූදානම්',
@@ -372,7 +351,7 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     printChecklistBtn: 'அலுவலக சரிபார்ப்புப் பட்டியல்',
     startOverBtn: 'வேறு படிவம்',
     helperTitle: 'விரைவு படிவ உதவியாளர்',
-    helperSubtitle: 'தமிழ், சிங்களம், ஆங்கிலம் அல்லது சிங்கிலிஷில் தட்டச்சு செய்து அல்லது பேசி கேளுங்கள்.',
+    helperSubtitle: 'தமிழ், சிங்களம் அல்லது ஆங்கிலத்தில் தட்டச்சு செய்து அல்லது பேசி கேளுங்கள்.',
     helperPlaceholder: 'எ.கா: "இதற்கு கிராம சேவகர் கையொப்பம் தேவையா?"',
     helperAttachForm: 'பூர்த்தி செய்த படிவத்தை இணைக்கவும்',
     helperReviewReady: 'சரிபார்க்கத் தயார்',
@@ -389,60 +368,13 @@ export const UI_COPY: Record<LanguageCode, UiCopy> = {
     statusWrong: 'தவறான ஆவணம்',
     statusPending: 'சரிபார்க்கப்படவில்லை',
   },
-  singlish: {
-    tagline: 'Sri Lankan GovForm Copilot',
-    privacyNotice:
-      'Privacy-First: Oyage documents server ekaka save wenne na — in-memory witharai check karanne.',
-    askHelper: 'Prashna Ahanna',
-    step1Label: '01. Form Eka Thoranna',
-    step2Label: '02. AI Form Breakdown',
-    step3Label: '03. Documents Check Karanna',
-    heroTitle: 'Office ekata yanna kalin Sri Lankan government form eka hariyatama therum ganna.',
-    heroSubtitle:
-      'Form eke photo ekak hari PDF ekak hari upload karanna—naththam pahala common form ekak click karala documents okkoma ready da kiyala balaganna.',
-    uploadTitle: 'Oyage government form eka upload karanna',
-    uploadHint: 'Form photo ekak hari PDF ekak hari methanata drag karanna, naththam select karanna.',
-    uploadFormats: 'JPG, PNG, WebP, or PDF (max 10 MB)',
-    analyzeButton: 'AI Eken Form Eka Check Karanna',
-    analyzingButton: 'Form eka check karanawa…',
-    presetsHeading: 'Naththam common form ekakin instant test karanna',
-    presetsSubheading: 'One-click Sri Lankan government form presets',
-    tryPreset: 'Me form eka balanna',
-    summaryHeading: 'Sarala Summary Eka',
-    readAloud: 'Kiyawala Ahanna',
-    stopReading: 'Nawaththanna',
-    officeTimeLabel: 'Office Eke Yana Welaawa',
-    trickyFieldsHeading: 'Purawanna Amaru Kotas Pahadili Kireema',
-    whatToWrite: 'Liyanna one de',
-    commonMistake: 'Godaak aya karana waradda',
-    searchFieldsPlaceholder: 'Field ekak hoyanna…',
-    verificationHeading: 'Supporting Documents Ready Da Kiyala Check Karanna',
-    readinessLabel: 'Trip Readiness Score',
-    mandatoryLabel: 'Aniwaryai',
-    optionalLabel: 'Adala nam witharai',
-    uploadDocBtn: 'Photo Check Karanna',
-    reuploadDocBtn: 'Aluth Photo Ekak',
-    autoMatchDropTitle: 'Supporting document photo ekak methanata danna',
-    autoMatchDropHint:
-      'Birth certificate, light/water bill, NIC, studio slip upload karanna — AI eka auto-match karala check karai.',
-    printChecklistBtn: 'Office Visit Checklist',
-    startOverBtn: 'Wena Form Ekak',
-    helperTitle: 'Quick Form Helper',
-    helperSubtitle: 'Singlish, Sinhala, Tamil, or English walin type karala hari katha karala hari ahanna.',
-    helperPlaceholder: 'Ahanna e.g. "Mekata Grama Niladhari sign eka oneda?"',
-    helperAttachForm: 'Purawala iwara form eka attach karanna',
-    helperReviewReady: 'Review karanna ready',
-    helperReviewComplete: 'Review iwari — follow-up ahanna',
-    helperRemoveForm: 'Attach kala form eka remove karanna',
-    helperUploadDisclosure:
-      'Attach karana forms Google Gemini eken review karanawa. RajaSeva ewa save karanne na. Document eka share karanna kamathi nam witharak upload karanna.',
-    helperReviewPrompt:
-      'Mama purawala form eka review karala, adu dewal hari hadanna one dewal hari kiyanna.',
-    voiceStart: 'Katha karanna',
-    voiceStop: 'Nawaththanna',
-    statusVerified: 'Hari / Verified',
-    statusAttention: 'Poddak Balanna',
-    statusWrong: 'Waradi Document Ekak',
-    statusPending: 'Thama Check Kale Na',
-  },
 };
+
+export type UiCopy = BaseUiCopy & ExtraCopy;
+
+export const UI_COPY: Record<LanguageCode, UiCopy> = {
+  en: { ...BASE_UI_COPY.en, ...EXTRA_COPY.en },
+  si: { ...BASE_UI_COPY.si, ...EXTRA_COPY.si },
+  ta: { ...BASE_UI_COPY.ta, ...EXTRA_COPY.ta },
+};
+

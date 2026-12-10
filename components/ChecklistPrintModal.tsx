@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -13,14 +13,20 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { computeReadinessScore } from './StepVerification';
+import { UI_COPY } from '@/lib/presets';
+import { fmt } from '@/lib/ui-copy-extra';
+import { useFocusTrap } from '@/hooks/use-focus-trap';
 import type {
   DocumentVerificationResult,
   FormAnalysis,
+  LanguageCode,
 } from '@/lib/types';
 
 interface ChecklistPrintModalProps {
   isOpen: boolean;
+  language: LanguageCode;
   onClose: () => void;
   analysis: FormAnalysis;
   verifications: Record<string, DocumentVerificationResult>;
@@ -28,13 +34,15 @@ interface ChecklistPrintModalProps {
 
 export default function ChecklistPrintModal({
   isOpen,
+  language,
   onClose,
   analysis,
   verifications,
 }: ChecklistPrintModalProps) {
   const [copied, setCopied] = useState(false);
-
-  if (!isOpen) return null;
+  const copy = UI_COPY[language];
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useFocusTrap(dialogRef, isOpen, onClose);
 
   const metrics = computeReadinessScore(analysis, verifications);
   const generatedDate = new Date().toLocaleDateString('en-LK', {
@@ -63,7 +71,7 @@ export default function ChecklistPrintModal({
       const v = verifications[doc.id];
       const tag = v ? v.status : 'NOT CHECKED YET';
       lines.push(
-        `${idx + 1}. [${tag}] ${doc.docName} (${doc.isMandatory ? 'Mandatory' : 'Optional'})`
+        `${idx + 1}. [${tag}] ${doc.docName} (${doc.isMandatory ? copy.mandatoryLabel : copy.optionalLabel})`
       );
       lines.push(`   Why needed: ${doc.whyNeeded}`);
       if (v?.feedback) {
@@ -116,197 +124,272 @@ export default function ChecklistPrintModal({
     window.print();
   };
 
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="checklist-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/50 backdrop-blur-[2px] print:static print:p-0 print:bg-white"
-    >
-      <div className="bg-white border border-slate-200 rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden print:max-w-none print:max-h-none print:shadow-none print:border-none">
-        {/* Modal Header (hidden in print) */}
-        <div className="no-print px-6 py-4 bg-[#0F2942] text-white flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Landmark className="w-5 h-5 text-[#F59E0B] shrink-0" aria-hidden="true" />
-            <h2
-              id="checklist-modal-title"
-              className="text-base font-semibold truncate"
-            >
-              Office Visit Checklist
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => void handleCopy()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-100 bg-white/10 hover:bg-white/20 rounded-md transition-colors cursor-pointer"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDownloadTxt}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-100 bg-white/10 hover:bg-white/20 rounded-md transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Save .txt</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#D97706] hover:bg-[#B45309] rounded-md transition-colors cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Print / PDF</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close checklist modal"
-              className="p-1.5 text-slate-300 hover:text-white rounded-md cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Printable Document Body */}
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-slate-900">
-          {/* Print Header */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-slate-200">
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-[#D97706]">
-                RajaSeva — Sri Lankan GovForm Copilot
-              </p>
-              <h3 className="text-xl font-bold text-[#0F2942]">
-                {analysis.formTitle}
-              </h3>
-              <p className="text-sm text-slate-600">
-                {analysis.issuingDepartment} · Prepared {generatedDate}
-              </p>
-            </div>
-
-            <div className="sm:text-right font-mono tabular-nums shrink-0">
-              <p className="text-xs text-slate-500">Trip Readiness Score</p>
-              <p className="text-2xl font-bold text-[#0F2942]">{metrics.score}%</p>
-              <p className="text-xs text-slate-600">
-                Est. Visit: {analysis.estimatedOfficeTime}
-              </p>
-            </div>
-          </div>
-
-          {/* Summary */}
-          <div className="space-y-1.5">
-            <h4 className="text-xs font-semibold text-slate-500">
-              Overview
-            </h4>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              {analysis.plainLanguageSummary}
-            </p>
-          </div>
-
-          {/* Documents Checklist */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-bold text-[#0F2942]">
-              Documents to Carry ({metrics.verifiedTotal}/{metrics.totalDocs} Verified)
-            </h4>
-            <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg">
-              {analysis.requiredDocuments.map((doc) => {
-                const v = verifications[doc.id];
-                const Icon =
-                  v?.status === 'VERIFIED'
-                    ? CheckCircle2
-                    : v?.status === 'NEEDS_ATTENTION'
-                      ? AlertTriangle
-                      : v?.status === 'WRONG_DOCUMENT'
-                        ? XCircle
-                        : Circle;
-
-                const iconColor =
-                  v?.status === 'VERIFIED'
-                    ? 'text-emerald-600'
-                    : v?.status === 'NEEDS_ATTENTION'
-                      ? 'text-amber-600'
-                      : v?.status === 'WRONG_DOCUMENT'
-                        ? 'text-rose-600'
-                        : 'text-slate-400';
-
-                return (
-                  <div
-                    key={doc.id}
-                    className="p-3.5 flex items-start gap-3 print-break-inside-avoid"
-                  >
-                    <Icon
-                      className={`w-4 h-4 mt-0.5 shrink-0 ${iconColor}`}
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="text-sm font-semibold text-slate-900">
-                          {doc.docName}
-                        </span>
-                        <span className="text-xs text-slate-500 font-mono">
-                          {doc.isMandatory ? 'Mandatory' : 'Optional'} ·{' '}
-                          {v ? v.status.replace('_', ' ') : 'Pending'}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600">{doc.whyNeeded}</p>
-                      {v?.feedback && (
-                        <p className="text-xs text-slate-800 font-medium pt-1">
-                          Note: {v.feedback}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Field Reminders */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-bold text-[#0F2942]">
-              Form Filling Reminders
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {analysis.fieldsExplained.map((field, idx) => (
-                <div
-                  key={`${field.fieldName}-${idx}`}
-                  className="p-3 border border-slate-200 rounded-lg space-y-1 print-break-inside-avoid"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          ref={dialogRef}
+          tabIndex={-1}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="checklist-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-brand/50 backdrop-blur-sm print:static print:block print:p-0 print:bg-white print:backdrop-blur-none"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 340, damping: 32 }}
+            className="bg-surface-sunken rounded-2xl shadow-elevated max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden print:max-w-none print:max-h-none print:overflow-visible print:shadow-none print:rounded-none print:bg-white"
+          >
+            {/* Toolbar (hidden in print) */}
+            <div className="no-print px-4 sm:px-6 py-3.5 bg-brand text-white flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Landmark className="w-5 h-5 text-amber-400 shrink-0" aria-hidden="true" />
+                <h2
+                  id="checklist-modal-title"
+                  className="text-base font-semibold truncate font-display"
                 >
-                  <p className="text-xs font-semibold text-[#0F2942]">
-                    {String(idx + 1).padStart(2, '0')}. {field.fieldName}
-                  </p>
-                  <p className="text-xs text-slate-700">{field.whatToWrite}</p>
-                  <p className="text-[11px] text-amber-800">
-                    Avoid: {field.commonMistake}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+                  {copy.printTitle}
+                  <span className="hidden sm:inline text-xs font-normal text-slate-200 ml-2">
+                    {copy.a4Preview}
+                  </span>
+                </h2>
+              </div>
 
-          <p className="text-xs text-slate-500 pt-3 border-t border-slate-200">
-            Reminder: Carry a black ink pen, original certificates, and at least one
-            clear photocopy of each document. Generated in-memory by RajaSeva without
-            storing personal files.
-          </p>
-        </div>
-      </div>
-    </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => void handleCopy()}
+                  className="inline-flex items-center gap-1.5 min-h-11 px-3 text-xs font-medium text-slate-100 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-300" />
+                      <span>{copy.copiedBtn}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{copy.copyBtn}</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadTxt}
+                  className="inline-flex items-center gap-1.5 min-h-11 px-3 text-xs font-medium text-slate-100 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{copy.saveTxtBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="inline-flex items-center gap-1.5 min-h-11 px-4 text-xs font-semibold text-white bg-accent hover:bg-accent-strong rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>{copy.printPdfBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={copy.closeLabel}
+                  className="flex items-center justify-center w-11 h-11 text-slate-200 hover:text-white hover:bg-white/10 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Paper preview area */}
+            <div className="overflow-y-auto scrollbar-thin p-3 sm:p-8 print:p-0 print:overflow-visible">
+              <article className="mx-auto w-full max-w-[210mm] bg-white text-ink shadow-elevated ring-1 ring-border-subtle p-6 sm:p-[14mm] space-y-6 print:max-w-none print:shadow-none print:ring-0 print:p-0">
+                {/* Letterhead */}
+                <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b-2 border-brand">
+                  <div className="space-y-1.5 min-w-0">
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent-strong">
+                      <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
+                      {copy.sheetTitle}
+                    </p>
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-brand leading-tight">
+                      {analysis.formTitle}
+                    </h3>
+                    <p className="text-sm text-ink-muted">{analysis.issuingDepartment}</p>
+                    <p className="text-xs text-ink-subtle font-mono">
+                      {fmt(copy.preparedOn, { date: generatedDate })}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`shrink-0 self-start rounded-xl border-2 px-4 py-2.5 text-center ${
+                      metrics.score >= 85
+                        ? 'border-status-verified text-status-verified'
+                        : metrics.score >= 40
+                          ? 'border-accent text-status-attention'
+                          : 'border-brand text-brand'
+                    }`}
+                  >
+                    <p className="text-[10px] font-bold uppercase tracking-wider">
+                      {copy.tripReadiness}
+                    </p>
+                    <p className="font-display text-3xl font-extrabold tabular-nums leading-none mt-1">
+                      {metrics.score}%
+                    </p>
+                    <p className="text-[10px] font-mono mt-1 text-ink-muted">
+                      {metrics.verifiedMandatory}/{metrics.totalMandatory} {copy.mandatoryShort}
+                    </p>
+                  </div>
+                </header>
+
+                {/* Summary strip */}
+                <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 print-break-inside-avoid">
+                  <div className="sm:col-span-2 space-y-1">
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
+                      {copy.overviewLabel}
+                    </h4>
+                    <p className="text-sm text-ink leading-relaxed">
+                      {analysis.plainLanguageSummary}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-accent-soft/60 ring-1 ring-accent/20 p-3 space-y-0.5 self-start">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-accent-strong">
+                      {copy.estimatedVisit}
+                    </p>
+                    <p className="text-sm font-semibold font-mono text-brand">
+                      {analysis.estimatedOfficeTime}
+                    </p>
+                  </div>
+                </section>
+
+                {/* Documents */}
+                <section className="space-y-2.5">
+                  <h4 className="flex items-center justify-between text-sm font-bold text-brand">
+                    <span>{copy.docsToCarry}</span>
+                    <span className="text-xs font-mono font-medium text-ink-muted">
+                      {fmt(copy.verifiedCount, { a: metrics.verifiedTotal, b: metrics.totalDocs })}
+                    </span>
+                  </h4>
+                  <ul className="border border-border-strong rounded-lg divide-y divide-border-subtle overflow-hidden">
+                    {analysis.requiredDocuments.map((doc) => {
+                      const v = verifications[doc.id];
+                      const stamp = !v
+                        ? { label: copy.stampPending, cls: 'text-ink-subtle border-border-strong', Icon: Circle }
+                        : v.status === 'VERIFIED'
+                          ? { label: copy.stampVerified, cls: 'text-status-verified border-status-verified', Icon: CheckCircle2 }
+                          : v.status === 'NEEDS_ATTENTION'
+                            ? { label: copy.stampAttention, cls: 'text-status-attention border-status-attention', Icon: AlertTriangle }
+                            : { label: copy.stampWrong, cls: 'text-status-wrong border-status-wrong', Icon: XCircle };
+                      const StampIcon = stamp.Icon;
+
+                      return (
+                        <li
+                          key={doc.id}
+                          className="p-3.5 flex items-start gap-3 print-break-inside-avoid"
+                        >
+                          {/* Tick box */}
+                          <span
+                            className="mt-0.5 flex items-center justify-center w-5 h-5 rounded border-2 border-brand shrink-0"
+                            aria-hidden="true"
+                          >
+                            {v?.status === 'VERIFIED' && (
+                              <Check className="w-3.5 h-3.5 text-status-verified" strokeWidth={3} />
+                            )}
+                          </span>
+
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              <span className="text-sm font-semibold text-ink">
+                                {doc.docName}
+                              </span>
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-subtle">
+                                {doc.isMandatory ? copy.mandatoryLabel : copy.optionalLabel}
+                              </span>
+                            </div>
+                            <p className="text-xs text-ink-muted">{doc.whyNeeded}</p>
+                            {v?.feedback && (
+                              <p className="text-xs text-ink font-medium pt-1">
+                                {copy.noteLabel}: {v.feedback}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Status stamp */}
+                          <span
+                            className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 border-2 rounded-md text-[10px] font-extrabold uppercase tracking-wider -rotate-2 ${stamp.cls}`}
+                          >
+                            <StampIcon className="w-3 h-3" aria-hidden="true" />
+                            {stamp.label}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+
+                {/* Field reminders */}
+                <section className="space-y-2.5">
+                  <h4 className="text-sm font-bold text-brand">{copy.formReminders}</h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {analysis.fieldsExplained.map((field, idx) => (
+                      <div
+                        key={`${field.fieldName}-${idx}`}
+                        className="p-3 border border-border-strong rounded-lg space-y-1 print-break-inside-avoid"
+                      >
+                        <p className="text-xs font-bold text-brand">
+                          <span className="font-mono text-accent-strong mr-1">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          {field.fieldName}
+                        </p>
+                        <p className="text-xs text-ink">
+                          <span className="font-semibold text-status-verified">{copy.writeLabel}: </span>
+                          {field.whatToWrite}
+                        </p>
+                        <p className="text-[11px] text-ink-muted">
+                          <span className="font-semibold text-status-attention">{copy.avoidLabel}: </span>
+                          {field.commonMistake}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Bring list + footer */}
+                <footer className="pt-4 border-t border-border-strong space-y-3 print-break-inside-avoid">
+                  <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-ink">
+                    {[
+                      copy.bringPen,
+                      copy.bringOriginals,
+                      copy.bringCopies,
+                    ].map((item) => (
+                      <li key={item} className="flex items-center gap-2">
+                        <span
+                          className="w-3.5 h-3.5 rounded-sm border-2 border-brand shrink-0"
+                          aria-hidden="true"
+                        />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-[11px] text-ink-subtle leading-relaxed">
+                    {copy.disclaimer}
+                  </p>
+                </footer>
+              </article>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
+
