@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   CircleDashed,
   FileImage,
+  FlaskConical,
+  RefreshCw,
   Loader2,
   Printer,
   Trash2,
@@ -14,7 +16,9 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { UI_COPY } from '@/lib/presets';
+import { fmt } from '@/lib/ui-copy-extra';
 import {
   encodeUploadedFile,
   generateSampleDocumentImage,
@@ -101,6 +105,7 @@ export default function StepVerification({
   const copy = UI_COPY[language];
   const generalInputRef = useRef<HTMLInputElement | null>(null);
   const rowInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const [pendingRowId, setPendingRowId] = useState<string | undefined>(undefined);
   const [isDraggingGeneral, setIsDraggingGeneral] = useState(false);
 
@@ -109,24 +114,19 @@ export default function StepVerification({
     [analysis, verifications]
   );
 
+
   const readinessTier =
     metrics.score >= 85
-      ? {
-          label: 'Ready for Office Visit',
-          barColor: 'bg-emerald-600',
-          textColor: 'text-emerald-700',
-        }
+      ? { label: copy.tierReady, stroke: 'var(--color-status-verified)', textColor: 'text-status-verified' }
       : metrics.score >= 40
-        ? {
-            label: 'Partially Ready — Complete Remaining Items',
-            barColor: 'bg-[#D97706]',
-            textColor: 'text-amber-700',
-          }
-        : {
-            label: 'Not Ready Yet — Upload Supporting Documents',
-            barColor: 'bg-[#0F2942]',
-            textColor: 'text-[#0F2942]',
-          };
+        ? { label: copy.tierPartial, stroke: 'var(--color-accent)', textColor: 'text-status-attention' }
+        : { label: copy.tierNot, stroke: 'var(--color-brand)', textColor: 'text-brand' };
+
+  const optionalTotal = metrics.totalDocs - metrics.totalMandatory;
+  const optionalVerified = metrics.verifiedTotal - metrics.verifiedMandatory;
+
+  const GAUGE_R = 52;
+  const GAUGE_C = 2 * Math.PI * GAUGE_R;
 
   const handleSelectedFiles = async (
     files: FileList | null,
@@ -139,7 +139,7 @@ export default function StepVerification({
       await onVerifyFile(encoded, targetId);
     } catch (err) {
       onNotifyError(
-        'Could not upload document',
+        copy.uploadFailedTitle,
         err instanceof Error ? err.message : 'Please select a valid image or PDF.'
       );
     }
@@ -153,13 +153,19 @@ export default function StepVerification({
       await onVerifyFile(sampleFile);
     } catch (err) {
       onNotifyError(
-        'Could not create sample document',
+        copy.sampleFailedTitle,
         err instanceof Error ? err.message : 'Canvas generation failed.'
       );
     }
   };
 
   const isVerifyingAny = verifyingTargetId !== null;
+
+  const openRowPicker = (docId: string, camera: boolean) => {
+    setPendingRowId(docId);
+    // Defer so state is set before the change event fires
+    (camera ? cameraInputRef : rowInputRef).current?.click();
+  };
 
   return (
     <section aria-labelledby="step3-heading" className="space-y-6">
@@ -184,71 +190,122 @@ export default function StepVerification({
           e.target.value = '';
         }}
       />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={(e) => {
+          void handleSelectedFiles(e.target.files, pendingRowId);
+          e.target.value = '';
+        }}
+      />
 
-      {/* Readiness Score Header Surface */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Readiness dashboard */}
+      <div className="bg-surface border border-border-subtle rounded-2xl shadow-card p-6 sm:p-7 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-[#D97706]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-strong">
               {copy.step3Label}
             </p>
             <h2
               id="step3-heading"
-              className="text-xl font-bold text-[#0F2942] tracking-tight"
+              className="text-2xl font-extrabold text-brand tracking-tight"
             >
               {copy.verificationHeading}
             </h2>
           </div>
-
-          <button
-            type="button"
-            onClick={onOpenChecklistModal}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#0F2942] hover:bg-[#163B5E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
-          >
-            <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{copy.printChecklistBtn}</span>
-          </button>
         </div>
 
-        {/* Live Trip Readiness Score Bar */}
-        <div className="pt-4 border-t border-slate-200 space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="flex items-baseline gap-3">
-              <span className="text-sm font-semibold text-slate-700">
-                {copy.readinessLabel}
-              </span>
-              <span className={`text-xs font-semibold ${readinessTier.textColor}`}>
-                {readinessTier.label}
-              </span>
-            </div>
-
-            <div className="flex items-baseline gap-3 font-mono tabular-nums">
-              <span className="text-xs text-slate-500">
-                {metrics.verifiedMandatory}/{metrics.totalMandatory} Mandatory Verified
-              </span>
-              <span className="text-2xl font-bold text-[#0F2942]">
-                {metrics.score}%
-              </span>
-            </div>
-          </div>
-
-          <div
-            role="progressbar"
-            aria-valuenow={metrics.score}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={copy.readinessLabel}
-            className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden"
-          >
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          {/* Circular gauge */}
+          <div className="md:col-span-4 flex flex-col items-center gap-2">
             <div
-              className={`h-full rounded-full transition-all duration-300 ${readinessTier.barColor}`}
-              style={{ width: `${metrics.score}%` }}
-            />
+              role="progressbar"
+              aria-valuenow={metrics.score}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={copy.readinessLabel}
+              className="relative w-36 h-36"
+            >
+              <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={GAUGE_R}
+                  fill="none"
+                  stroke="var(--color-surface-sunken)"
+                  strokeWidth="10"
+                />
+                <motion.circle
+                  cx="60"
+                  cy="60"
+                  r={GAUGE_R}
+                  fill="none"
+                  stroke={readinessTier.stroke}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray={GAUGE_C}
+                  initial={{ strokeDashoffset: GAUGE_C }}
+                  animate={{ strokeDashoffset: GAUGE_C * (1 - metrics.score / 100) }}
+                  transition={{ duration: 0.8, ease: 'easeOut' }}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-3xl font-extrabold text-brand tabular-nums font-display">
+                  {metrics.score}
+                  <span className="text-lg">%</span>
+                </span>
+              </div>
+            </div>
+            <p className="text-xs font-semibold text-ink-muted text-center">
+              {copy.readinessLabel}
+            </p>
+          </div>
+
+          {/* Counters + CTA */}
+          <div className="md:col-span-8 space-y-4">
+            <p className={`text-sm font-semibold ${readinessTier.textColor}`}>
+              {readinessTier.label}
+            </p>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-surface-sunken ring-1 ring-border-subtle p-4">
+                <p className="text-xs text-ink-muted">{copy.mandatoryLabel}</p>
+                <p className="mt-1 font-display text-2xl font-bold text-brand tabular-nums">
+                  {metrics.verifiedMandatory}
+                  <span className="text-base text-ink-subtle font-medium">
+                    {' '}
+                    / {metrics.totalMandatory}
+                  </span>
+                </p>
+              </div>
+              <div className="rounded-xl bg-surface-sunken ring-1 ring-border-subtle p-4">
+                <p className="text-xs text-ink-muted">{copy.optionalLabel}</p>
+                <p className="mt-1 font-display text-2xl font-bold text-brand tabular-nums">
+                  {optionalVerified}
+                  <span className="text-base text-ink-subtle font-medium">
+                    {' '}
+                    / {optionalTotal}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenChecklistModal}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-12 px-6 text-sm font-semibold text-white bg-accent hover:bg-accent-strong active:scale-[0.98] rounded-full shadow-elevated transition whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            >
+              <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{copy.printChecklistBtn}</span>
+            </button>
           </div>
         </div>
 
-        {/* Auto-Match Quick Dropzone */}
-        <div className="pt-2 space-y-3">
+        {/* Auto-match dropzone */}
+        <div className="space-y-4">
           <button
             type="button"
             disabled={isVerifyingAny}
@@ -263,74 +320,73 @@ export default function StepVerification({
               setIsDraggingGeneral(false);
               void handleSelectedFiles(e.dataTransfer.files, undefined);
             }}
-            className={`w-full rounded-lg border-2 border-dashed p-5 transition-colors flex flex-col sm:flex-row items-center justify-between gap-4 text-left disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942] ${
+            className={`w-full rounded-xl border-2 border-dashed p-5 transition-all flex flex-col sm:flex-row items-center justify-between gap-4 text-left disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               isDraggingGeneral
-                ? 'border-[#D97706] bg-amber-50/50'
-                : 'border-slate-300 bg-slate-50/70 hover:border-[#0F2942] hover:bg-slate-50'
+                ? 'border-accent bg-accent-soft/60 shadow-[0_0_0_6px_rgb(217_119_6/0.12)]'
+                : 'border-border-strong bg-surface-sunken/60 hover:border-brand hover:bg-surface-sunken'
             }`}
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-[#0F2942]/10 text-[#0F2942] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-full bg-brand/10 text-brand flex items-center justify-center shrink-0">
                 {verifyingTargetId === '__auto__' ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-[#D97706]" aria-hidden="true" />
+                  <Loader2 className="w-5 h-5 animate-spin text-accent" aria-hidden="true" />
                 ) : (
                   <Upload className="w-5 h-5" aria-hidden="true" />
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#0F2942]">
+                <p className="text-sm font-semibold text-brand">
                   {verifyingTargetId === '__auto__'
-                    ? 'Inspecting document photo with Gemini…'
+                    ? copy.inspectingDoc
                     : copy.autoMatchDropTitle}
                 </p>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  {copy.autoMatchDropHint}
-                </p>
+                <p className="text-xs text-ink-muted mt-0.5">{copy.autoMatchDropHint}</p>
               </div>
             </div>
-            <span className="px-3.5 py-2 text-xs font-semibold text-[#0F2942] bg-white border border-slate-300 rounded-lg whitespace-nowrap shrink-0">
-              Select Photo / PDF
+            <span className="px-4 py-2 text-xs font-semibold text-brand bg-surface ring-1 ring-border-strong rounded-full whitespace-nowrap shrink-0">
+$1{copy.selectPhotoPdf}
             </span>
           </button>
 
-          {/* Optional live vision test samples for evaluators without personal IDs on hand */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-            <span>Test real AI document vision with a sample image:</span>
-            <button
-              type="button"
-              disabled={isVerifyingAny}
-              onClick={() => void handleRunSample('ceb-bill')}
-              className="font-medium text-[#0F2942] hover:text-[#D97706] underline underline-offset-4 disabled:opacity-50 cursor-pointer"
-            >
-              CEB Utility Bill
-            </button>
-            <button
-              type="button"
-              disabled={isVerifyingAny}
-              onClick={() => void handleRunSample('studio-receipt')}
-              className="font-medium text-[#0F2942] hover:text-[#D97706] underline underline-offset-4 disabled:opacity-50 cursor-pointer"
-            >
-              ICAO Photo Studio Receipt
-            </button>
-            <button
-              type="button"
-              disabled={isVerifyingAny}
-              onClick={() => void handleRunSample('blurry-birth-cert')}
-              className="font-medium text-[#0F2942] hover:text-[#D97706] underline underline-offset-4 disabled:opacity-50 cursor-pointer"
-            >
-              Blurry Birth Certificate
-            </button>
+          {/* Sample document sandbox */}
+          <div className="rounded-xl border border-dashed border-border-strong bg-surface-sunken/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted shrink-0">
+              <FlaskConical className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+$1{copy.tryWithSamples}
+              <span className="px-1.5 py-0.5 rounded bg-surface ring-1 ring-border-subtle text-[10px] font-mono uppercase text-ink-subtle">
+$1{copy.demoTag}
+              </span>
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ['ceb-bill', copy.sampleCeb],
+                  ['studio-receipt', copy.sampleStudio],
+                  ['blurry-birth-cert', copy.sampleBirth],
+                ] as const
+              ).map(([kind, label]) => (
+                <button
+                  key={kind}
+                  type="button"
+                  disabled={isVerifyingAny}
+                  onClick={() => void handleRunSample(kind)}
+                  className="inline-flex items-center min-h-11 px-4 text-xs font-medium text-ink-muted bg-surface ring-1 ring-border-subtle hover:ring-accent hover:text-brand rounded-full transition disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Unmatched / Wrong Document Feedback Banner */}
+        {/* Unmatched banner */}
         {unmatchedAlert && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50/70 p-4 flex items-start justify-between gap-4">
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 p-4 flex items-start justify-between gap-4"
+          >
             <div className="flex items-start gap-3 min-w-0">
-              <XCircle
-                className="w-5 h-5 text-rose-600 mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
+              <XCircle className="w-5 h-5 text-status-wrong mt-0.5 shrink-0" aria-hidden="true" />
               <div className="space-y-1 min-w-0">
                 <p className="text-sm font-semibold text-rose-900">
                   {copy.statusWrong}
@@ -344,8 +400,8 @@ export default function StepVerification({
             <button
               type="button"
               onClick={onDismissUnmatched}
-              aria-label="Dismiss mismatch notice"
-              className="p-1 text-rose-600 hover:text-rose-900 rounded cursor-pointer"
+              aria-label={copy.dismissMismatch}
+              className="flex items-center justify-center w-9 h-9 text-rose-600 hover:text-rose-900 hover:bg-rose-100 rounded-full cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -353,154 +409,152 @@ export default function StepVerification({
         )}
       </div>
 
-      {/* Required Documents Interactive Checklist */}
-      <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
+      {/* Checklist */}
+      <ul className="space-y-3">
         {analysis.requiredDocuments.map((doc) => {
           const result = verifications[doc.id];
           const isCheckingRow = verifyingTargetId === doc.id;
 
-          const statusMeta =
-            result?.status === 'VERIFIED'
-              ? {
-                  label: copy.statusVerified,
-                  icon: CheckCircle2,
-                  color: 'text-emerald-700',
-                  bg: 'bg-emerald-50/70 border-emerald-200',
-                }
-              : result?.status === 'NEEDS_ATTENTION'
-                ? {
-                    label: copy.statusAttention,
-                    icon: AlertTriangle,
-                    color: 'text-amber-800',
-                    bg: 'bg-amber-50/70 border-amber-200',
-                  }
-                : result?.status === 'WRONG_DOCUMENT'
-                  ? {
-                      label: copy.statusWrong,
-                      icon: XCircle,
-                      color: 'text-rose-700',
-                      bg: 'bg-rose-50/70 border-rose-200',
-                    }
-                  : {
-                      label: copy.statusPending,
-                      icon: CircleDashed,
-                      color: 'text-slate-500',
-                      bg: '',
-                    };
+          const state: 'pending' | 'verifying' | 'VERIFIED' | 'NEEDS_ATTENTION' | 'WRONG_DOCUMENT' =
+            isCheckingRow ? 'verifying' : (result?.status ?? 'pending');
 
-          const StatusIcon = statusMeta.icon;
+          const meta = {
+            pending: { label: copy.statusPending, icon: CircleDashed, text: 'text-ink-subtle', badge: 'bg-surface-sunken ring-border-subtle', card: 'border-border-subtle', bar: 'bg-border-strong' },
+            verifying: { label: copy.verifyingLabel, icon: Loader2, text: 'text-brand', badge: 'bg-accent-soft ring-accent/30', card: 'border-accent/40', bar: 'bg-accent' },
+            VERIFIED: { label: copy.statusVerified, icon: CheckCircle2, text: 'text-status-verified', badge: 'bg-emerald-50 ring-emerald-200', card: 'border-emerald-200', bar: 'bg-status-verified' },
+            NEEDS_ATTENTION: { label: copy.statusAttention, icon: AlertTriangle, text: 'text-status-attention', badge: 'bg-amber-50 ring-amber-200', card: 'border-amber-200', bar: 'bg-accent' },
+            WRONG_DOCUMENT: { label: copy.statusWrong, icon: XCircle, text: 'text-status-wrong', badge: 'bg-rose-50 ring-rose-200', card: 'border-rose-200', bar: 'bg-status-wrong' },
+          }[state];
+
+          const StatusIcon = meta.icon;
 
           return (
-            <div key={doc.id} className="p-5 sm:p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span
-                      className={`inline-flex items-center gap-1.5 font-semibold ${statusMeta.color}`}
-                    >
-                      <StatusIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>{statusMeta.label}</span>
-                    </span>
-                    <span className="text-slate-300" aria-hidden="true">
-                      ·
-                    </span>
-                    <span
-                      className={
-                        doc.isMandatory
-                          ? 'font-semibold text-[#0F2942]'
-                          : 'text-slate-500'
-                      }
-                    >
-                      {doc.isMandatory ? copy.mandatoryLabel : copy.optionalLabel}
-                    </span>
+            <li
+              key={doc.id}
+              className={`relative bg-surface border rounded-2xl shadow-card overflow-hidden transition-colors ${meta.card}`}
+            >
+              <span className={`absolute left-0 inset-y-0 w-1 ${meta.bar}`} aria-hidden="true" />
+              {state === 'verifying' && (
+                <span
+                  className="shimmer absolute inset-x-0 top-0 h-1 opacity-80"
+                  aria-hidden="true"
+                />
+              )}
+
+              <div className="p-5 pl-6 sm:p-6 sm:pl-7 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="space-y-2 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold ring-1 ${meta.badge} ${meta.text}`}
+                      >
+                        <StatusIcon
+                          className={`w-3.5 h-3.5 shrink-0 ${state === 'verifying' ? 'animate-spin' : ''}`}
+                          aria-hidden="true"
+                        />
+                        <span>{meta.label}</span>
+                      </span>
+                      <span
+                        className={`px-2 py-1 rounded-full text-[11px] font-medium ${
+                          doc.isMandatory
+                            ? 'bg-brand text-white'
+                            : 'bg-surface-sunken text-ink-muted ring-1 ring-border-subtle'
+                        }`}
+                      >
+                        {doc.isMandatory ? copy.mandatoryLabel : copy.optionalLabel}
+                      </span>
+                    </div>
+
+                    <h3 className="text-base font-semibold text-brand">{doc.docName}</h3>
+                    <p className="text-sm text-ink-muted leading-relaxed">{doc.whyNeeded}</p>
                   </div>
 
-                  <h3 className="text-base font-semibold text-[#0F2942]">
-                    {doc.docName}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {doc.whyNeeded}
-                  </p>
-                </div>
+                  <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                    {result && (
+                      <button
+                        type="button"
+                        disabled={isVerifyingAny}
+                        onClick={() => onRemoveVerification(doc.id)}
+                        aria-label={fmt(copy.removePhoto, { name: doc.docName })}
+                        className="flex items-center justify-center w-11 h-11 text-ink-subtle hover:text-status-wrong hover:bg-rose-50 rounded-full transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
 
-                <div className="flex items-center gap-2 shrink-0">
-                  {result && (
+                    {/* Camera capture (mobile) */}
                     <button
                       type="button"
                       disabled={isVerifyingAny}
-                      onClick={() => onRemoveVerification(doc.id)}
-                      aria-label={`Remove verified photo for ${doc.docName}`}
-                      className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                      onClick={() => openRowPicker(doc.id, true)}
+                      aria-label={fmt(copy.takePhoto, { name: doc.docName })}
+                      className="md:hidden flex items-center justify-center w-11 h-11 text-white bg-accent hover:bg-accent-strong rounded-full shadow-card transition disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Camera className="w-5 h-5" aria-hidden="true" />
                     </button>
-                  )}
 
-                  <button
-                    type="button"
-                    disabled={isVerifyingAny}
-                    onClick={() => {
-                      setPendingRowId(doc.id);
-                      rowInputRef.current?.click();
-                    }}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942] ${
-                      result?.status === 'VERIFIED'
-                        ? 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                        : 'bg-white text-[#0F2942] border-[#0F2942]/30 hover:bg-[#0F2942] hover:text-white'
-                    }`}
-                  >
-                    {isCheckingRow ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                        <span>Checking…</span>
-                      </>
-                    ) : (
-                      <>
-                        <Camera className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>
-                          {result ? copy.reuploadDocBtn : copy.uploadDocBtn}
-                        </span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* AI Multimodal Feedback Block */}
-              {result && (
-                <div
-                  className={`rounded-lg border p-3.5 flex flex-col sm:flex-row sm:items-start gap-3.5 ${statusMeta.bg}`}
-                >
-                  {result.previewUrl ? (
-                    <div className="w-16 h-16 rounded-md overflow-hidden border border-slate-200 bg-white shrink-0 flex items-center justify-center">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={result.previewUrl}
-                        alt={result.fileName || doc.docName}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-12 h-12 rounded-md border border-slate-200 bg-white shrink-0 flex items-center justify-center text-slate-500">
-                      <FileImage className="w-5 h-5" aria-hidden="true" />
-                    </div>
-                  )}
-
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="text-xs text-slate-600 font-medium truncate">
-                      {result.fileName || 'Uploaded document'}
-                      {result.verifiedAt ? ` · Checked ${result.verifiedAt}` : ''}
-                    </p>
-                    <p className="text-sm text-slate-800 leading-relaxed">
-                      {result.feedback}
-                    </p>
+                    <button
+                      type="button"
+                      disabled={isVerifyingAny}
+                      onClick={() => openRowPicker(doc.id, false)}
+                      className={`inline-flex items-center gap-2 min-h-11 px-4 text-sm font-semibold rounded-full ring-1 transition whitespace-nowrap disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        result
+                          ? 'bg-surface text-ink-muted ring-border-strong hover:bg-surface-sunken'
+                          : 'bg-brand text-white ring-brand hover:bg-brand-soft'
+                      }`}
+                    >
+                      {isCheckingRow ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                          <span>{copy.checkingLabel}</span>
+                        </>
+                      ) : (
+                        <>
+                          {result ? (
+                            <RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          )}
+                          <span>{result ? copy.reuploadDocBtn : copy.uploadDocBtn}</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
-              )}
-            </div>
+
+                {/* AI feedback with thumbnail */}
+                {result && (
+                  <div className="rounded-xl bg-surface-sunken/70 ring-1 ring-border-subtle p-3.5 flex items-start gap-3.5">
+                    {result.previewUrl ? (
+                      <div className="w-16 h-16 rounded-lg overflow-hidden ring-1 ring-border-subtle bg-white shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={result.previewUrl}
+                          alt={result.fileName || doc.docName}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-16 h-16 rounded-lg ring-1 ring-border-subtle bg-white shrink-0 flex items-center justify-center text-ink-subtle">
+                        <FileImage className="w-6 h-6" aria-hidden="true" />
+                      </div>
+                    )}
+
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="text-xs text-ink-subtle font-medium truncate">
+                        {result.fileName || copy.uploadedDocument}
+                        {result.verifiedAt ? ` · ${fmt(copy.checkedAt, { time: result.verifiedAt })}` : ''}
+                      </p>
+                      <p className="text-sm text-ink leading-relaxed">{result.feedback}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }
+

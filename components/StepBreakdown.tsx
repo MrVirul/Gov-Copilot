@@ -3,13 +3,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  Building2,
+  PenLine,
   Clock,
   Search,
   Volume2,
   VolumeX,
   RotateCcw,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { LANGUAGE_OPTIONS, UI_COPY } from '@/lib/presets';
+import { fmt } from '@/lib/ui-copy-extra';
 import type { FormAnalysis, LanguageCode } from '@/lib/types';
 
 interface StepBreakdownProps {
@@ -95,29 +99,31 @@ export default function StepBreakdown({
   const speechSupported =
     typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+
   return (
     <section
       aria-labelledby="step2-heading"
-      className={`space-y-6 transition-opacity duration-200 ${
+      className={`space-y-8 transition-opacity duration-200 ${
         isReanalyzing ? 'opacity-60 pointer-events-none' : 'opacity-100'
       }`}
     >
-      {/* Form Overview Surface */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 space-y-5">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span className="font-semibold text-[#D97706]">
-                {copy.step2Label}
+      {/* Form Overview — two-zone official card */}
+      <div className="bg-surface border border-border-subtle rounded-2xl shadow-card overflow-hidden">
+        {/* Zone 1: official metadata header */}
+        <div className="bg-brand text-white px-6 sm:px-7 py-5 flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="space-y-2.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 ring-1 ring-white/15 text-xs font-medium">
+                <Building2 className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                <span className="truncate">{analysis.issuingDepartment}</span>
               </span>
-              <span aria-hidden="true">·</span>
-              <span className="text-slate-700 font-medium">
-                {analysis.issuingDepartment}
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                {copy.step2Label}
               </span>
             </div>
             <h2
               id="step2-heading"
-              className="text-xl sm:text-2xl font-bold text-[#0F2942] tracking-tight text-balance"
+              className="text-2xl sm:text-3xl font-extrabold tracking-tight text-balance leading-tight"
             >
               {analysis.formTitle}
             </h2>
@@ -128,16 +134,33 @@ export default function StepBreakdown({
               <button
                 type="button"
                 onClick={handleToggleSpeak}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942] ${
+                aria-pressed={isSpeaking}
+                className={`inline-flex items-center gap-2.5 min-h-11 px-4 text-sm font-semibold rounded-full transition active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   isSpeaking
-                    ? 'bg-[#D97706] text-white border-[#D97706]'
-                    : 'bg-white text-[#0F2942] border-slate-300 hover:bg-slate-50'
+                    ? 'bg-accent text-white shadow-elevated'
+                    : 'bg-white text-brand hover:bg-accent-soft'
                 }`}
               >
                 {isSpeaking ? (
                   <>
-                    <VolumeX className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="flex items-end gap-0.5 h-4" aria-hidden="true">
+                      {[0, 1, 2, 3].map((b) => (
+                        <motion.span
+                          key={b}
+                          className="w-0.5 rounded-full bg-white"
+                          animate={{ height: ['30%', '100%', '45%', '85%', '30%'] }}
+                          transition={{
+                            duration: 1.1,
+                            repeat: Infinity,
+                            delay: b * 0.12,
+                            ease: 'easeInOut',
+                          }}
+                          style={{ height: '40%' }}
+                        />
+                      ))}
+                    </span>
                     <span>{copy.stopReading}</span>
+                    <VolumeX className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </>
                 ) : (
                   <>
@@ -151,7 +174,7 @@ export default function StepBreakdown({
             <button
               type="button"
               onClick={onSwitchForm}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942]"
+              className="inline-flex items-center gap-1.5 min-h-11 px-4 text-sm font-medium text-white bg-white/10 hover:bg-white/20 ring-1 ring-white/15 rounded-full transition whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{copy.startOverBtn}</span>
@@ -159,34 +182,37 @@ export default function StepBreakdown({
           </div>
         </div>
 
-        {/* Summary & Key Office Metrics separated by hairline divider */}
-        <div className="pt-4 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 space-y-1.5">
-            <h3 className="text-xs font-semibold text-slate-500">
+        {/* Zone 2: summary + key metrics */}
+        <div className="p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
               {copy.summaryHeading}
             </h3>
-            <p className="text-[15px] text-slate-700 leading-relaxed">
+            <p className="text-base text-ink leading-relaxed">
               {analysis.plainLanguageSummary}
             </p>
           </div>
 
-          <div className="lg:col-span-4 lg:border-l lg:border-slate-200 lg:pl-6 flex flex-col justify-center gap-3">
-            <div className="flex items-start gap-2.5">
-              <Clock
-                className="w-4 h-4 text-[#D97706] mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="text-xs text-slate-500">{copy.officeTimeLabel}</p>
-                <p className="text-sm font-semibold text-[#0F2942] font-mono tabular-nums mt-0.5">
+          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
+            <div className="rounded-xl bg-accent-soft/60 ring-1 ring-accent/20 p-4 flex items-start gap-3 sm:col-span-3 lg:col-span-1">
+              <Clock className="w-5 h-5 text-accent-strong mt-0.5 shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-xs text-ink-muted">{copy.officeTimeLabel}</p>
+                <p className="text-sm font-semibold text-brand font-mono tabular-nums mt-0.5">
                   {analysis.estimatedOfficeTime}
                 </p>
               </div>
             </div>
-            <div className="text-xs text-slate-500 flex items-center gap-2 font-mono tabular-nums">
-              <span>{analysis.fieldsExplained.length} tricky fields</span>
+            <div className="rounded-xl bg-surface-sunken ring-1 ring-border-subtle p-3 sm:col-span-3 flex items-center gap-2 text-xs text-ink-muted font-mono tabular-nums lg:col-span-1">
+              <span className="font-bold text-brand text-base">
+                {analysis.fieldsExplained.length}
+              </span>
+              <span>{copy.trickyCount}</span>
               <span aria-hidden="true">·</span>
-              <span>{analysis.requiredDocuments.length} supporting docs</span>
+              <span className="font-bold text-brand text-base">
+                {analysis.requiredDocuments.length}
+              </span>
+              <span>{copy.docsCount}</span>
             </div>
           </div>
         </div>
@@ -194,19 +220,17 @@ export default function StepBreakdown({
 
       {/* Tricky Fields Explained */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h3 className="text-lg font-semibold text-[#0F2942]">
-              {copy.trickyFieldsHeading}
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Review these high-error sections carefully before writing on your form.
+            <h3 className="text-xl font-bold text-brand">{copy.trickyFieldsHeading}</h3>
+            <p className="text-sm text-ink-muted mt-0.5">
+              {copy.trickyFieldsSub}
             </p>
           </div>
 
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:w-72">
             <Search
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -214,50 +238,49 @@ export default function StepBreakdown({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={copy.searchFieldsPlaceholder}
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+              aria-label={copy.searchFieldsPlaceholder}
+              className="w-full min-h-11 pl-10 pr-3 text-sm bg-surface border border-border-subtle rounded-full text-ink placeholder:text-slate-500 shadow-card focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
             />
           </div>
         </div>
 
         {filteredFields.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
-            No form fields match “{searchQuery}”.
+          <div className="bg-surface border border-border-subtle rounded-2xl p-8 text-center text-sm text-ink-muted">
+$1{fmt(copy.noFieldsMatch, { q: searchQuery })}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredFields.map((field, idx) => (
               <article
                 key={`${field.fieldName}-${idx}`}
-                className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4"
+                className="bg-surface border border-border-subtle rounded-2xl shadow-card overflow-hidden flex flex-col transition hover:shadow-elevated"
               >
-                <div className="space-y-2.5">
-                  <h4 className="text-[15px] font-semibold text-[#0F2942] flex items-baseline gap-2">
-                    <span className="font-mono tabular-nums text-xs font-semibold text-[#D97706] shrink-0">
-                      {String(idx + 1).padStart(2, '0')}.
-                    </span>
-                    <span>{field.fieldName}</span>
+                <header className="px-5 pt-5 pb-3 flex items-start gap-3">
+                  <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-brand text-white font-mono text-xs font-semibold shrink-0">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <h4 className="text-base font-semibold text-brand leading-snug pt-1">
+                    {field.fieldName}
                   </h4>
+                </header>
 
-                  <div className="space-y-1">
-                    <p className="text-xs font-semibold text-slate-500">
+                <div className="px-5 pb-4 flex-1">
+                  <div className="rounded-xl bg-emerald-50/80 ring-1 ring-emerald-200/70 border-l-4 border-status-verified p-3.5 space-y-1">
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-status-verified">
+                      <PenLine className="w-3.5 h-3.5" aria-hidden="true" />
                       {copy.whatToWrite}
                     </p>
-                    <p className="text-sm text-slate-700 leading-relaxed">
-                      {field.whatToWrite}
-                    </p>
+                    <p className="text-sm text-ink leading-relaxed">{field.whatToWrite}</p>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 flex items-start gap-2.5">
-                  <AlertTriangle
-                    className="w-4 h-4 text-[#D97706] mt-0.5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <div className="space-y-0.5 text-xs leading-relaxed">
-                    <span className="font-semibold text-amber-900">
-                      {copy.commonMistake}:{' '}
-                    </span>
-                    <span className="text-slate-700">{field.commonMistake}</span>
+                <div className="px-5 pb-5">
+                  <div className="rounded-xl bg-amber-50 ring-1 ring-amber-200/80 border-l-4 border-accent p-3.5 space-y-1">
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent-strong">
+                      <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                      {copy.commonMistake}
+                    </p>
+                    <p className="text-sm text-ink leading-relaxed">{field.commonMistake}</p>
                   </div>
                 </div>
               </article>
@@ -268,3 +291,4 @@ export default function StepBreakdown({
     </section>
   );
 }
+
