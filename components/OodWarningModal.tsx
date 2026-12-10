@@ -62,16 +62,16 @@ export default function OodWarningModal({
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden"
           >
-            {/* Navy Civic Header with Amber Warning Accent */}
-            <div className="px-5 py-4 bg-[#0F2942] text-white flex items-center justify-between gap-3 border-b border-amber-500/30">
+            {/* GOV.LK Portal Header with Warning Accent */}
+            <div className="px-5 py-4 bg-[#015989] text-white flex items-center justify-between gap-3 border-b border-[#033f61]">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-[3px] bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0">
                   <AlertTriangle
-                    className="w-4 h-4 text-[#F59E0B]"
+                    className="w-4 h-4 text-amber-300"
                     aria-hidden="true"
                   />
                 </div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-amber-300 truncate">
+                <span className="text-xs font-bold uppercase tracking-wider text-white truncate">
                   Document Relevance Check
                 </span>
               </div>
@@ -79,7 +79,7 @@ export default function OodWarningModal({
                 type="button"
                 onClick={onUploadGovernmentDoc}
                 aria-label="Close warning dialog"
-                className="p-1.5 text-slate-300 hover:text-white rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                className="p-1.5 text-white/80 hover:text-white hover:bg-[#005180] rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7accfc]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -97,7 +97,7 @@ export default function OodWarningModal({
                 <div className="space-y-1.5 min-w-0">
                   <h2
                     id="ood-warning-title"
-                    className="text-lg font-bold text-[#0F2942] leading-snug"
+                    className="text-lg font-bold text-[#015989] leading-snug"
                   >
                     {result.warningTitle}
                   </h2>
@@ -131,7 +131,7 @@ export default function OodWarningModal({
                 <button
                   type="button"
                   onClick={onUploadGovernmentDoc}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#0F2942] hover:bg-[#163B5E] active:bg-[#0B1F33] rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#015989] hover:bg-[#005180] active:bg-[#033f61] rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]"
                 >
                   <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Upload a Government Document</span>
@@ -140,7 +140,7 @@ export default function OodWarningModal({
                 <button
                   type="button"
                   onClick={onAnalyzeAnyway}
-                  className="w-full inline-flex items-center justify-center px-4 py-2 text-xs font-medium text-slate-600 hover:text-[#0F2942] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942]"
+                  className="w-full inline-flex items-center justify-center px-4 py-2 text-xs font-medium text-[#464646] hover:text-[#015989] hover:bg-[#efefef] rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]"
                 >
                   Analyze Anyway
                 </button>

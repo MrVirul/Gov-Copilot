@@ -364,10 +364,10 @@ export default function HelperDrawer({
             className="relative z-10 w-full max-w-md bg-canvas h-full border-l border-border-subtle shadow-elevated flex flex-col"
           >
             {/* Header */}
-            <div className="px-5 py-4 bg-brand text-white flex items-start justify-between gap-3">
+            <div className="px-5 py-4 bg-[#015989] text-white flex items-start justify-between gap-3 border-b border-[#033f61]">
               <div className="flex items-start gap-3 min-w-0">
-                <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 ring-1 ring-white/15 shrink-0">
-                  <MessageSquareText className="w-5 h-5 text-amber-400" aria-hidden="true" />
+                <span className="flex items-center justify-center w-10 h-10 rounded-[3px] bg-[#0178ba] border border-white/20 shrink-0">
+                  <MessageSquareText className="w-5 h-5 text-white" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <h2
@@ -376,7 +376,7 @@ export default function HelperDrawer({
                   >
                     {copy.helperTitle}
                   </h2>
-                  <p className="text-xs text-slate-300 leading-snug">
+                  <p className="text-xs text-[#e9ecef] leading-snug">
                     {copy.helperSubtitle}
                   </p>
                 </div>
@@ -385,7 +385,7 @@ export default function HelperDrawer({
                 type="button"
                 onClick={handleCloseDrawer}
                 aria-label={copy.closeLabel}
-                className="flex items-center justify-center w-11 h-11 text-slate-200 hover:text-white hover:bg-white/10 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="flex items-center justify-center w-10 h-10 text-white/90 hover:text-white hover:bg-[#005180] rounded-[3px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7accfc]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -446,8 +446,8 @@ export default function HelperDrawer({
                         className={`flex gap-2.5 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
                       >
                         <span
-                          className={`mt-5 flex items-center justify-center w-7 h-7 rounded-full shrink-0 ${
-                            isUser ? 'bg-accent text-white' : 'bg-brand text-amber-300'
+                          className={`mt-5 flex items-center justify-center w-7 h-7 rounded-[3px] shrink-0 ${
+                            isUser ? 'bg-[#464646] text-white' : 'bg-[#015989] text-[#7accfc]'
                           }`}
                           aria-hidden="true"
                         >
@@ -469,8 +469,8 @@ export default function HelperDrawer({
                           <div
                             className={`px-4 py-3 text-sm leading-relaxed shadow-card ${
                               isUser
-                                ? 'bg-brand text-white rounded-2xl rounded-tr-md'
-                                : 'bg-surface text-ink border border-border-subtle rounded-2xl rounded-tl-md'
+                                ? 'bg-[#015989] text-white rounded-[3px]'
+                                : 'bg-white text-ink border border-[#dcdcdc] rounded-[3px]'
                             }`}
                           >
                             {isUser ? (
@@ -594,7 +594,7 @@ export default function HelperDrawer({
 
                   {isSending && (
                     <div className="flex items-center gap-2.5 pl-1" role="status">
-                      <span className="flex items-center justify-center w-7 h-7 rounded-full bg-brand text-amber-300">
+                      <span className="flex items-center justify-center w-7 h-7 rounded-[3px] bg-[#015989] text-[#7accfc]">
                         <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
                       </span>
                       <span className="flex items-center gap-1 px-3.5 py-3 rounded-2xl rounded-tl-md bg-surface border border-border-subtle shadow-card">
@@ -713,7 +713,7 @@ export default function HelperDrawer({
                   onChange={(e) => setInput(e.target.value)}
                   aria-label={copy.helperPlaceholder}
                   placeholder={isListening ? 'Listening… speak now' : copy.helperPlaceholder}
-                  className="flex-1 min-w-0 min-h-11 px-4 text-sm bg-surface-sunken border border-border-subtle rounded-full text-ink placeholder:text-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent"
+                  className="flex-1 min-w-0 min-h-10 px-3.5 text-sm bg-white border border-[#cccccc] rounded-[3px] text-ink placeholder:text-[#68a3cf] placeholder:italic focus:outline-none focus:ring-2 focus:ring-[#0178ba]/40 focus:border-[#0178ba]"
                 />
 
                 <button
@@ -724,7 +724,7 @@ export default function HelperDrawer({
                     isSending
                   }
                   aria-label={copy.sendLabel}
-                  className="flex items-center justify-center w-11 h-11 rounded-full bg-accent hover:bg-accent-strong text-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="flex items-center justify-center w-10 h-10 rounded-[3px] bg-[#015989] hover:bg-[#005180] text-white disabled:opacity-40 disabled:cursor-not-allowed transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]"
                 >
                   {isSending ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

@@ -34,7 +34,7 @@ export default function ProgressRail({
   ];
 
   return (
-    <div className="no-print bg-surface border-b border-border-subtle">
+    <div className="no-print bg-white border-b border-[#dcdcdc]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
         <ol
           aria-label={copy.progressLabel}
@@ -50,25 +50,25 @@ export default function ProgressRail({
                   disabled={!s.enabled}
                   onClick={s.onClick}
                   aria-current={active ? 'step' : undefined}
-                  className={`relative inline-flex items-center gap-2.5 min-h-11 py-3 text-xs sm:text-[13px] whitespace-nowrap transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`relative inline-flex items-center gap-2 min-h-11 py-3 text-xs sm:text-[13px] whitespace-nowrap transition-colors border-b-[3px] -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba] ${
                     s.enabled ? 'cursor-pointer' : 'cursor-not-allowed'
                   } ${
                     active
-                      ? 'border-[#071A33] text-brand font-semibold'
+                      ? 'border-[#0178ba] text-[#015989] font-bold'
                       : done
-                        ? 'border-transparent text-status-verified font-medium hover:text-brand'
+                        ? 'border-transparent text-status-verified font-semibold hover:text-[#015989]'
                         : s.enabled
-                          ? 'border-transparent text-ink-muted hover:text-brand'
-                          : 'border-transparent text-slate-400'
+                          ? 'border-transparent text-[#464646] hover:text-[#015989]'
+                          : 'border-transparent text-[#8c8c8c]'
                   }`}
                 >
                   <span
-                    className={`font-mono text-[11px] font-semibold tabular-nums ${
+                    className={`font-mono text-[11px] font-bold tabular-nums ${
                       active
-                        ? 'text-accent-strong'
+                        ? 'text-[#0178ba]'
                         : done
                           ? 'text-status-verified'
-                          : 'text-slate-400'
+                          : 'text-[#8c8c8c]'
                     }`}
                   >
                     {done ? (
@@ -86,12 +86,12 @@ export default function ProgressRail({
 
         {hasAnalysis && currentStep >= 2 && readinessScore !== null && (
           <span
-            className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono font-semibold tabular-nums border ${
+            className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-xs font-mono font-bold tabular-nums border ${
               readinessScore >= 85
-                ? 'bg-emerald-50 text-status-verified border-emerald-200'
+                ? 'bg-emerald-50 text-status-verified border-emerald-300'
                 : readinessScore >= 40
-                  ? 'bg-amber-50 text-status-attention border-amber-200'
-                  : 'bg-surface-sunken text-ink-muted border-border-subtle'
+                  ? 'bg-amber-50 text-status-attention border-amber-300'
+                  : 'bg-[#efefef] text-[#464646] border-[#cccccc]'
             }`}
             aria-label={`Readiness ${readinessScore} percent`}
           >

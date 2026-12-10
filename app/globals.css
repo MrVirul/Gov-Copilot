@@ -1,49 +1,66 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Design tokens — "Modern Civic Atelier"
-   Usage: bg-canvas, bg-surface, text-ink, text-ink-muted, bg-brand,
-          bg-accent, border-border-subtle, shadow-card, shadow-elevated
+   Design tokens — Official GOV.LK Portal Style
+   Absorbed from Welcome to GOV.LK :: Home Page (www.gov.lk)
+   Palette:
+     - Canvas / page bg:      #ededed
+     - White card container:  #ffffff
+     - Topic band surface:    #efefef
+     - Top utility bar:       #464646 (hover #111111)
+     - Header hero banner:    #0178ba (GOV.LK cerulean)
+     - Primary portal blue:   #015989 (headings, icons, footer, primary CTAs)
+     - Hover deep blue:       #005180 (with #7accfc sky-blue hover ink)
+     - Copyright dark blue:   #033f61
+   Typography:
+     - Body:     "Segoe UI", "Segoe", Open Sans, Noto Sans Sinhala/Tamil, Tahoma, Helvetica, Arial, sans-serif
+     - Headings: "Segoe UI Semilight", "Segoe UI", "Segoe", Open Sans, Noto Sans Sinhala/Tamil, Tahoma, Helvetica, Arial, sans-serif
 ------------------------------------------------------------------- */
 @theme inline {
-  /* Typography (CSS variables are injected by next/font in layout.tsx) */
-  --font-serif: var(--font-fraunces), var(--font-noto-sinhala), var(--font-noto-tamil), Georgia, serif;
-  --font-sans: var(--font-public-sans), var(--font-noto-sinhala), var(--font-noto-tamil), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-noto-sinhala), var(--font-noto-tamil), system-ui, -apple-system, sans-serif;
+  /* Typography */
+  --font-sans: "Segoe UI", "Segoe", var(--font-open-sans), var(--font-noto-sinhala), var(--font-noto-tamil), Tahoma, Helvetica, Arial, sans-serif;
+  --font-display: "Segoe UI Semilight", "Segoe UI", "Segoe", var(--font-open-sans), var(--font-noto-sinhala), var(--font-noto-tamil), Tahoma, Helvetica, Arial, sans-serif;
+  --font-serif: "Segoe UI Semilight", "Segoe UI", var(--font-open-sans), var(--font-noto-sinhala), var(--font-noto-tamil), sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 
   /* Surfaces & ink */
-  --color-canvas: #f7f6f2;
+  --color-canvas: #ededed;
   --color-surface: #ffffff;
-  --color-surface-sunken: #f0eee8;
-  --color-ink: #0c1829;
-  --color-ink-muted: #475569;
-  --color-ink-subtle: #556274; /* ≥ 5:1 on white and on surface-sunken */
+  --color-surface-sunken: #efefef;
+  --color-ink: #1a1a1a;
+  --color-ink-muted: #464646;
+  --color-ink-subtle: #595959; /* >= 7:1 on white, >= 5.8:1 on #ededed */
 
-  /* Brand & accent */
-  --color-brand: #071a33;
-  --color-brand-soft: #102b4e;
+  /* Brand & GOV.LK blues */
+  --color-brand: #015989;
+  --color-brand-soft: #005180;
+  --color-brand-dark: #033f61;
+  --color-gov-banner: #0178ba;
+  --color-gov-topbar: #464646;
+  --color-gov-sky: #7accfc;
+
+  /* Accent (maps to GOV.LK banner cerulean for focus/highlights) */
+  --color-accent: #0178ba;
+  --color-accent-strong: #015989;
+  --color-accent-soft: #e6f3fa;
   --color-gold: #f59e0b;
   --color-gold-bright: #fbbf24;
-  --color-accent: #b45309; /* white text on accent ≥ 5:1 (WCAG AA) */
-  --color-accent-strong: #92400e;
-  --color-accent-soft: #fef3c7;
 
   /* Borders */
-  --color-border-subtle: #e5e2da;
-  --color-border-strong: #cfc9bc;
+  --color-border-subtle: #dcdcdc;
+  --color-border-strong: #cccccc;
 
   /* Semantic status */
   --color-status-verified: #0d7a5f;
   --color-status-attention: #b45309;
   --color-status-wrong: #b91c1c;
 
-  /* Elevation */
-  --shadow-card: 0 1px 2px rgb(7 26 51 / 0.04), 0 4px 12px -2px rgb(7 26 51 / 0.06);
-  --shadow-elevated: 0 8px 16px -4px rgb(7 26 51 / 0.08), 0 20px 40px -12px rgb(7 26 51 / 0.14);
+  /* Elevation — flat institutional GOV.LK aesthetic with crisp subtle depth */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-elevated: 0 4px 14px -2px rgb(1 89 137 / 0.14), 0 2px 4px -1px rgb(0 0 0 / 0.06);
 
-  /* Radius */
-  --radius-card: 0.875rem;
+  /* Radius — crisp GOV.LK 3px geometry */
+  --radius-card: 0.1875rem;
 }
 
 @layer base {
@@ -53,22 +70,28 @@
     text-rendering: optimizeLegibility;
   }
 
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
   h1, h2, h3, h4 {
     font-family: var(--font-display);
   }
 
   /* Indic scripts: crisp weight (avoid faux-800), comfortable optical line-height */
   html[lang="si"] {
-    font-family: var(--font-noto-sinhala), var(--font-public-sans), system-ui, sans-serif;
+    font-family: var(--font-noto-sinhala), "Segoe UI", var(--font-open-sans), sans-serif;
   }
   html[lang="ta"] {
-    font-family: var(--font-noto-tamil), var(--font-public-sans), system-ui, sans-serif;
+    font-family: var(--font-noto-tamil), "Segoe UI", var(--font-open-sans), sans-serif;
   }
   html[lang="si"] h1,
   html[lang="si"] h2,
   html[lang="si"] h3,
   html[lang="si"] h4 {
-    font-family: var(--font-noto-sinhala), var(--font-jakarta), system-ui, sans-serif;
+    font-family: var(--font-noto-sinhala), "Segoe UI Semilight", var(--font-open-sans), sans-serif;
     font-weight: 700;
     letter-spacing: 0;
   }
@@ -76,46 +99,47 @@
   html[lang="ta"] h2,
   html[lang="ta"] h3,
   html[lang="ta"] h4 {
-    font-family: var(--font-noto-tamil), var(--font-jakarta), system-ui, sans-serif;
+    font-family: var(--font-noto-tamil), "Segoe UI Semilight", var(--font-open-sans), sans-serif;
     font-weight: 700;
     letter-spacing: 0;
   }
   :lang(si), :lang(ta) {
-    line-height: 1.72;
+    line-height: 1.7;
   }
 
   /* Minimum 44px touch targets are applied per-component via min-h-11 / min-w-11 */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-gov-banner);
     outline-offset: 2px;
   }
 }
 
 @layer utilities {
-  /* Subtle glassmorphism */
+  /* GOV.LK flat crisp bar surface */
   .glass {
-    background: rgb(255 255 255 / 0.72);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
-    border: 1px solid rgb(255 255 255 / 0.5);
+    background: rgb(255 255 255 / 0.96);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--color-border-strong);
   }
 
   .glass-dark {
-    background: rgb(7 26 51 / 0.94);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-    border-bottom: 1px solid rgb(255 255 255 / 0.09);
+    background: #015989;
+    border-bottom: 1px solid #033f61;
   }
 
-  /* Architectural dark sapphire hero surface with hairline grid & subtle gold glow */
-  .bg-civic-hero {
-    background-color: #071a33;
-    background-image:
-      radial-gradient(ellipse 55% 75% at 88% 12%, rgb(245 158 11 / 0.16), transparent 68%),
-      radial-gradient(ellipse 45% 65% at 10% 90%, rgb(16 185 129 / 0.08), transparent 65%),
-      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  /* Official GOV.LK .header-bar cerulean banner */
+  .bg-gov-banner {
+    background-color: #0178ba;
+  }
+
+  /* GOV.LK .row-boxes .col-3 service tile hover behavior */
+  .gov-service-tile {
+    background-color: #ffffff;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .gov-service-tile:hover {
+    background-color: #005180;
   }
 
   /* Custom scrollbars */
@@ -204,7 +228,7 @@
 @media print {
   html, body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #000000 !important;
     font-size: 11pt;
     line-height: 1.45;
     -webkit-print-color-adjust: exact;

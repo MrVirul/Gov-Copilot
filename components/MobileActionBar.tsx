@@ -36,7 +36,7 @@ export default function MobileActionBar({
         <button
           type="button"
           onClick={onGoVerify}
-          className="flex flex-col items-center justify-center min-w-16 min-h-12 px-2 rounded-xl bg-surface-sunken cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="flex flex-col items-center justify-center min-w-16 min-h-12 px-2 rounded-[3px] bg-[#efefef] border border-[#dcdcdc] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]"
           aria-label={`Readiness ${readinessScore} percent`}
         >
           <span className={`text-base font-bold leading-none tabular-nums ${tone}`}>
@@ -48,7 +48,7 @@ export default function MobileActionBar({
         <button
           type="button"
           onClick={onOpenChecklist}
-          className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-3 text-sm font-semibold text-white bg-brand rounded-xl active:scale-[0.98] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-3 text-sm font-semibold text-white bg-[#015989] hover:bg-[#005180] rounded-[3px] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]"
         >
           <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="truncate">{copy.printChecklistBtn}</span>
@@ -58,7 +58,7 @@ export default function MobileActionBar({
           type="button"
           onClick={onOpenHelper}
           aria-label={copy.askHelper}
-          className="inline-flex items-center justify-center min-w-12 min-h-12 text-white bg-accent rounded-xl active:scale-[0.98] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="inline-flex items-center justify-center min-w-12 min-h-12 text-white bg-[#0178ba] hover:bg-[#015989] rounded-[3px] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#015989]"
         >
           <MessageSquareText className="w-5 h-5" aria-hidden="true" />
         </button>
