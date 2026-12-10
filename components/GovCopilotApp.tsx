@@ -69,11 +69,18 @@ export default function GovCopilotApp() {
   const [isHelperOpen, setIsHelperOpen] = useState(false);
   const [helperMessages, setHelperMessages] = useState<HelperMessage[]>([]);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [sessionVersion, setSessionVersion] = useState(0);
+  const sessionGenerationRef = useRef(0);
+  const sessionAbortControllerRef = useRef(new AbortController());
 
   const step2Ref = useRef<HTMLDivElement | null>(null);
   const step3Ref = useRef<HTMLDivElement | null>(null);
 
   const copy = UI_COPY[language];
+
+  useEffect(() => {
+    return () => sessionAbortControllerRef.current.abort();
+  }, []);
 
   const pushToast = useCallback(
     (type: ToastItem['type'], title: string, message: string) => {
@@ -90,6 +97,30 @@ export default function GovCopilotApp() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const handleWipeSessionData = () => {
+    const nextSessionVersion = sessionGenerationRef.current + 1;
+    sessionGenerationRef.current = nextSessionVersion;
+    sessionAbortControllerRef.current.abort();
+    sessionAbortControllerRef.current = new AbortController();
+    setSessionVersion(nextSessionVersion);
+
+    setUploadedForm(null);
+    setActivePresetId(null);
+    setAnalysis(null);
+    setIsAnalyzing(false);
+    setIsReanalyzingLanguage(false);
+    setVerifications({});
+    setUnmatchedAlert(null);
+    setVerifyingTargetId(null);
+    setIsValidatingOodForm(false);
+    setOodValidatingTargetId(null);
+    setOodWarning(null);
+    setIsChecklistOpen(false);
+    setIsHelperOpen(false);
+    setHelperMessages([]);
+    setToasts([]);
+  };
+
   const runFormAnalysis = useCallback(
     async (opts: {
       lang: LanguageCode;
@@ -97,6 +128,8 @@ export default function GovCopilotApp() {
       file?: EncodedFile | null;
       preserveVerifications?: boolean;
     }) => {
+      const sessionVersionAtStart = sessionGenerationRef.current;
+      const signal = sessionAbortControllerRef.current.signal;
       const isRetranslate = Boolean(opts.preserveVerifications);
       if (isRetranslate) {
         setIsReanalyzingLanguage(true);
@@ -108,6 +141,7 @@ export default function GovCopilotApp() {
         const res = await fetch('/api/analyze-form', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal,
           body: JSON.stringify({
             language: opts.lang,
             presetId: opts.presetId,
@@ -118,6 +152,7 @@ export default function GovCopilotApp() {
         });
 
         const data = (await res.json()) as FormAnalysis & { error?: string };
+        if (sessionVersionAtStart !== sessionGenerationRef.current) return;
         if (!res.ok || !data.formTitle) {
           throw new Error(
             data.error || 'Could not analyze the form right now. Please try again.'
@@ -139,14 +174,19 @@ export default function GovCopilotApp() {
           );
         }
       } catch (err) {
+        if (signal.aborted || sessionVersionAtStart !== sessionGenerationRef.current) {
+          return;
+        }
         pushToast(
           'error',
           UI_COPY[opts.lang].toastAnalysisFailed,
           err instanceof Error ? err.message : 'Unexpected error occurred.'
         );
       } finally {
-        setIsAnalyzing(false);
-        setIsReanalyzingLanguage(false);
+        if (sessionVersionAtStart === sessionGenerationRef.current) {
+          setIsAnalyzing(false);
+          setIsReanalyzingLanguage(false);
+        }
       }
     },
     [pushToast]
@@ -160,6 +200,7 @@ export default function GovCopilotApp() {
       const res = await fetch('/api/validate-ood', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: sessionAbortControllerRef.current.signal,
         body: JSON.stringify({
           fileData: file.base64Data,
           mimeType: file.mimeType,
@@ -186,6 +227,7 @@ export default function GovCopilotApp() {
 
   const validateAndAnalyzeUploadedForm = useCallback(
     async (file: EncodedFile) => {
+      const sessionVersionAtStart = sessionGenerationRef.current;
       setActivePresetId(null);
       setIsValidatingOodForm(true);
 
@@ -193,6 +235,7 @@ export default function GovCopilotApp() {
       try {
         oodResult = await runOodValidation(file, 'GOV_FORM');
       } catch (err) {
+        if (sessionVersionAtStart !== sessionGenerationRef.current) return;
         pushToast(
           'error',
           'Document validation failed',
@@ -202,9 +245,12 @@ export default function GovCopilotApp() {
         );
         return;
       } finally {
-        setIsValidatingOodForm(false);
+        if (sessionVersionAtStart === sessionGenerationRef.current) {
+          setIsValidatingOodForm(false);
+        }
       }
 
+      if (sessionVersionAtStart !== sessionGenerationRef.current) return;
       if (
         oodResult.isAllowed &&
         oodResult.confidence >= OOD_CONFIDENCE_THRESHOLD
@@ -268,6 +314,8 @@ export default function GovCopilotApp() {
     targetRequirementId?: string
   ) => {
     if (!analysis) return;
+    const sessionVersionAtStart = sessionGenerationRef.current;
+    const signal = sessionAbortControllerRef.current.signal;
     setVerifyingTargetId(targetRequirementId ?? '__auto__');
     setUnmatchedAlert(null);
 
@@ -297,6 +345,7 @@ export default function GovCopilotApp() {
       const res = await fetch('/api/verify-document', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal,
         body: JSON.stringify({
           language,
           formTitle: analysis.formTitle,
@@ -313,6 +362,7 @@ export default function GovCopilotApp() {
         error?: string;
       };
 
+      if (sessionVersionAtStart !== sessionGenerationRef.current) return;
       if (!res.ok || !data.status) {
         throw new Error(
           data.error || 'Could not verify this document right now.'
@@ -370,13 +420,18 @@ export default function GovCopilotApp() {
         pushToast('error', copy.toastNoMatch, data.feedback);
       }
     } catch (err) {
+      if (signal.aborted || sessionVersionAtStart !== sessionGenerationRef.current) {
+        return;
+      }
       pushToast(
         'error',
         copy.toastCheckFailed,
         err instanceof Error ? err.message : 'Please try uploading again.'
       );
     } finally {
-      setVerifyingTargetId(null);
+      if (sessionVersionAtStart === sessionGenerationRef.current) {
+        setVerifyingTargetId(null);
+      }
     }
   };
 
@@ -385,6 +440,7 @@ export default function GovCopilotApp() {
     targetRequirementId?: string
   ) => {
     if (!analysis) return;
+    const sessionVersionAtStart = sessionGenerationRef.current;
     setOodValidatingTargetId(targetRequirementId ?? '__auto__');
     setUnmatchedAlert(null);
 
@@ -392,6 +448,7 @@ export default function GovCopilotApp() {
     try {
       oodResult = await runOodValidation(file, 'SUPPORTING_DOC');
     } catch (err) {
+      if (sessionVersionAtStart !== sessionGenerationRef.current) return;
       pushToast(
         'error',
         'Document validation failed',
@@ -401,9 +458,12 @@ export default function GovCopilotApp() {
       );
       return;
     } finally {
-      setOodValidatingTargetId(null);
+      if (sessionVersionAtStart === sessionGenerationRef.current) {
+        setOodValidatingTargetId(null);
+      }
     }
 
+    if (sessionVersionAtStart !== sessionGenerationRef.current) return;
     if (
       oodResult.isAllowed &&
       oodResult.confidence >= OOD_CONFIDENCE_THRESHOLD
@@ -469,6 +529,7 @@ export default function GovCopilotApp() {
         language={language}
         onLanguageChange={(lang) => void handleLanguageChange(lang)}
         onOpenHelper={() => setIsHelperOpen(true)}
+        onWipeSessionData={handleWipeSessionData}
         isReanalyzingLanguage={isReanalyzingLanguage}
       />
 
@@ -491,15 +552,32 @@ export default function GovCopilotApp() {
             transition={{ duration: 0.2 }}
           >
             <StepUpload
+              key={sessionVersion}
               language={language}
               isAnalyzing={isAnalyzing}
               isValidatingOod={isValidatingOodForm}
               activePresetId={activePresetId}
               uploadedForm={uploadedForm}
-              onSelectFile={handleSelectFormFile}
-              onAnalyzeUploaded={() => void handleAnalyzeUploaded()}
-              onAnalyzePreset={(preset) => void handleAnalyzePreset(preset)}
-              onNotifyError={(title, msg) => pushToast('error', title, msg)}
+              onSelectFile={(file) => {
+                if (sessionGenerationRef.current === sessionVersion) {
+                  handleSelectFormFile(file);
+                }
+              }}
+              onAnalyzeUploaded={() => {
+                if (sessionGenerationRef.current === sessionVersion) {
+                  void handleAnalyzeUploaded();
+                }
+              }}
+              onAnalyzePreset={(preset) => {
+                if (sessionGenerationRef.current === sessionVersion) {
+                  void handleAnalyzePreset(preset);
+                }
+              }}
+              onNotifyError={(title, msg) => {
+                if (sessionGenerationRef.current === sessionVersion) {
+                  pushToast('error', title, msg);
+                }
+              }}
             />
           </motion.div>
         ) : (
@@ -527,17 +605,38 @@ export default function GovCopilotApp() {
 
             <div ref={step3Ref} className="scroll-mt-24">
               <StepVerification
+                key={sessionVersion}
                 analysis={analysis}
                 language={language}
                 verifications={verifications}
                 unmatchedAlert={unmatchedAlert}
                 verifyingTargetId={verifyingTargetId}
                 oodValidatingTargetId={oodValidatingTargetId}
-                onVerifyFile={handleVerifyFile}
-                onRemoveVerification={handleRemoveVerification}
-                onDismissUnmatched={() => setUnmatchedAlert(null)}
-                onOpenChecklistModal={() => setIsChecklistOpen(true)}
-                onNotifyError={(title, msg) => pushToast('error', title, msg)}
+                onVerifyFile={(file, targetRequirementId) =>
+                  sessionGenerationRef.current === sessionVersion
+                    ? handleVerifyFile(file, targetRequirementId)
+                    : Promise.resolve()
+                }
+                onRemoveVerification={(requirementId) => {
+                  if (sessionGenerationRef.current === sessionVersion) {
+                    handleRemoveVerification(requirementId);
+                  }
+                }}
+                onDismissUnmatched={() => {
+                  if (sessionGenerationRef.current === sessionVersion) {
+                    setUnmatchedAlert(null);
+                  }
+                }}
+                onOpenChecklistModal={() => {
+                  if (sessionGenerationRef.current === sessionVersion) {
+                    setIsChecklistOpen(true);
+                  }
+                }}
+                onNotifyError={(title, msg) => {
+                  if (sessionGenerationRef.current === sessionVersion) {
+                    pushToast('error', title, msg);
+                  }
+                }}
               />
             </div>
 
@@ -585,15 +684,25 @@ export default function GovCopilotApp() {
 
       {/* Quick Voice & Text Helper Drawer */}
       <HelperDrawer
+        key={sessionVersion}
         isOpen={isHelperOpen}
         onClose={() => setIsHelperOpen(false)}
         language={language}
+        sessionSignal={sessionAbortControllerRef.current.signal}
         analysis={analysis}
         activePresetId={activePresetId}
         verifications={verifications}
         messages={helperMessages}
-        onAddMessage={(msg) => setHelperMessages((prev) => [...prev, msg])}
-        onNotifyError={(title, msg) => pushToast('error', title, msg)}
+        onAddMessage={(msg) => {
+          if (sessionGenerationRef.current === sessionVersion) {
+            setHelperMessages((prev) => [...prev, msg]);
+          }
+        }}
+        onNotifyError={(title, msg) => {
+          if (sessionGenerationRef.current === sessionVersion) {
+            pushToast('error', title, msg);
+          }
+        }}
       />
 
       {/* OOD Document Validation Warning Modal */}

@@ -117,6 +117,8 @@ export interface ExtraCopy {
   consistencyTipName: string;
   consistencyTipAddress: string;
   consistencyTipDate: string;
+  wipeSessionData: string;
+  wipeSessionTooltip: string;
 }
 
 export function fmt(template: string, vars: Record<string, string | number>): string {
@@ -245,6 +247,9 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
       'Tip: Bring a Grama Niladhari residence letter or recent utility bill to avoid counter rejection.',
     consistencyTipDate:
       'Tip: Bring a recent utility bill (under 3–6 months old) or official certificate confirming the correct date.',
+    wipeSessionData: 'Wipe session data',
+    wipeSessionTooltip:
+      'No database is used; this page holds session data in memory. Uploads are sent to Google Gemini for processing, not stored by Gov-Copilot. Wiping clears this page and aborts its pending browser requests, but cannot retract data already sent.',
   },
   si: {
     closeLabel: 'වසන්න',
@@ -364,6 +369,9 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
       'උපදෙස: කවුන්ටරයෙන් ප්‍රතික්ෂේප වීම වළක්වා ගැනීමට ග්‍රාම නිලධාරී පදිංචි සහතිකයක් හෝ දිවුරුම් ප්‍රකාශයක් රැගෙන යන්න.',
     consistencyTipDate:
       'උපදෙස: නිවැරදි දිනය තහවුරු කරන සහතිකයක් හෝ මාස 3–6ක් ඇතුළත නිකුත් කළ නව බිල්පතක් රැගෙන යන්න.',
+    wipeSessionData: 'සැසියේ දත්ත මකන්න',
+    wipeSessionTooltip:
+      'දත්ත සමුදායක් භාවිතා නොවේ; මෙම පිටුවේ සැසි දත්ත මතකයේ පවතී. ගොනු Google Gemini වෙත සැකසීම සඳහා යවනු ලබන අතර Gov-Copilot මගින් ගබඩා නොකෙරේ. මැකීමෙන් මෙම පිටුවේ දත්ත ඉවත් කර එහි පොරොත්තු බ්‍රවුසර ඉල්ලීම් නවත්වයි; දැනටමත් යැවූ දත්ත ආපසු ගත නොහැක.',
   },
   ta: {
     closeLabel: 'மூடு',
@@ -483,5 +491,8 @@ export const EXTRA_COPY: Record<LanguageCode, ExtraCopy> = {
       'குறிப்பு: கவுண்டர் நிராகரிப்பைத் தவிர்க்க கிராம சேவகர் வசிப்பிடக் கடிதம் அல்லது சத்தியக்கடதாசி எடுத்துச் செல்லவும்.',
     consistencyTipDate:
       'குறிப்பு: சரியான திகதியை உறுதிப்படுத்தும் சான்றிதழ் அல்லது கடந்த 3–6 மாதங்களுக்குள் வழங்கப்பட்ட புதிய பில்லை எடுத்துச் செல்லவும்.',
+    wipeSessionData: 'அமர்வு தரவை அழிக்கவும்',
+    wipeSessionTooltip:
+      'தரவுத்தளம் பயன்படுத்தப்படவில்லை; இந்தப் பக்கத்தின் அமர்வு தரவு நினைவகத்தில் இருக்கும். பதிவேற்றங்கள் Google Gemini-க்கு செயலாக்கத்திற்காக அனுப்பப்படும்; Gov-Copilot அவற்றைச் சேமிக்காது. அழிப்பது இந்தப் பக்கத் தரவை நீக்கி அதன் நிலுவையிலுள்ள உலாவி கோரிக்கைகளை நிறுத்தும்; ஏற்கனவே அனுப்பிய தரவைத் திரும்பப் பெற முடியாது.',
   },
 };
