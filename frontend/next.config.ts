@@ -21,6 +21,17 @@ const nextConfig: NextConfig = {
   },
   output: 'standalone',
   transpilePackages: ['motion'],
+  async rewrites() {
+    const goBackendUrl = (
+      process.env.GO_BACKEND_URL || 'http://localhost:8080'
+    ).replace(/\/+$/, '');
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${goBackendUrl}/api/:path*`,
+      },
+    ];
+  },
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
     // Do not modify—file watching is disabled to prevent flickering during agent edits.

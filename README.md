@@ -4,6 +4,13 @@
 
 ---
 
+## Project Structure
+
+- [`backend/`](./backend) — **Go (Golang) Fiber v2 API server** (`google.golang.org/genai`, multi-key rotation, cooldown failover, Search Grounding, structured JSON schemas, `log/slog`, graceful shutdown)
+- [`frontend/`](./frontend) — **Next.js 15 / React 19 web UI** (Tailwind CSS v4, Lucide icons, `motion/react`, Web Speech API, proxying `/api/*` to the Go backend)
+
+---
+
 ## Core Workflow
 
 1. **Step 1 — Select or Upload a Government Form**
@@ -16,43 +23,43 @@
    - Includes a browser-native **Read Aloud** control (`window.speechSynthesis`) for accessibility.
 3. **Step 3 — Supporting Document Readiness Checker**
    - Citizens upload photos of supporting documents (e.g., birth certificate, CEB/water utility bill, NIC, ICAO studio receipt) either into the auto-match dropzone or directly onto a specific checklist item.
-   - `gemini-4-hydrogen` inspects the document image against the active checklist and returns structured JSON (`matchedRequirementId`, `status`: `VERIFIED | NEEDS_ATTENTION | WRONG_DOCUMENT`, and localized `feedback`).
+   - `gemini-4-hydrogen` inspects the document image against the active checklist and returns structured JSON (`matchedRequirementId`, `status`: `VERIFIED | NEEDS_ATTENTION | WRONG_DOCUMENT`, cross-document `consistencyWarnings`, and localized `feedback`).
    - Updates a live **Trip Readiness Score (0%–100%)** and generates a printable/downloadable **Office Visit Checklist**.
 4. **Quick English / Sinhala / Tamil Voice & Text Helper**
-   - A slide-over drawer supporting typed questions and Web Speech API microphone input, returning grounded answers based on the currently loaded form and document verification state.
+   - A slide-over drawer supporting typed questions, completed form reviews, and Web Speech API microphone input, returning grounded answers based on the currently loaded form and document verification state.
 
 ---
 
-## Architecture Overview
+## Backend API Endpoints (`backend/`)
 
-- **Frontend**: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide React icons, and `motion/react`.
-- **Server-Side Gemini Proxy (`@google/genai`)**:
-  - `lib/gemini.ts` initializes the official `@google/genai` SDK on the server using `process.env.GEMINI_API_KEY` (never exposed to the client) with automatic retry logic and user-friendly error mapping.
-  - `POST /api/analyze-form`: Multimodal form/PDF or preset breakdown using `gemini-4-hydrogen` with strict structured JSON schema (`Type.OBJECT`).
-  - `POST /api/verify-document`: Multimodal vision verification of uploaded supporting documents against the active checklist using `gemini-4-hydrogen`.
-  - `POST /api/ask-helper`: Context-grounded follow-up Q&A in English, Sinhala, or Tamil using `gemini-4-hydrogen`.
-- **Privacy-First Design**:
-  - No login or authentication required.
-  - Uploaded form images and supporting documents are processed strictly in-memory for Gemini inference and are never written to a database or persistent server storage.
+- `GET /health` — Health check
+- `POST /api/validate-ood` — Fast Out-of-Distribution document relevance pre-check
+- `POST /api/analyze-form` — Multimodal form/PDF or preset breakdown
+- `POST /api/verify-document` — Multimodal supporting document verification & cross-document consistency checks
+- `POST /api/ask-helper` — Context-grounded Q&A, completed-form review, and Google Search Grounding
 
 ---
 
 ## Local Setup
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Configure environment variables (copy `.env.example` to `.env` or `.env.local` in the project root and set your key):
-   ```bash
-   GEMINI_API_KEY="your_gemini_api_key"
-   ```
-3. Run the development server on port `3000`:
-   ```bash
-   npm run dev
-   ```
-4. Build for production:
-   ```bash
-   npm run build
-   npm start
-   ```
+### 1. Run the Go Fiber Backend (`backend/`)
+Configure `GEMINI_API_KEY` (and optional `PORT`, `LOG_LEVEL`, etc.) in `backend/.env`:
+```bash
+cd backend
+go run ./cmd/server
+```
+The API server starts on `http://localhost:8080` by default (configurable via `PORT`).
+
+Run backend tests:
+```bash
+cd backend
+go test -race ./...
+```
+
+### 2. Run the Next.js Frontend (`frontend/`)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+The frontend runs on `http://localhost:3000` and automatically proxies `/api/*` requests to `GO_BACKEND_URL` (default `http://localhost:8080`).
