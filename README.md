@@ -6,7 +6,7 @@
 
 ## Project Structure
 
-- [`backend/`](./backend) — **Go (Golang) Fiber v2 API server** (`google.golang.org/genai`, multi-key rotation, cooldown failover, Search Grounding, structured JSON schemas, `log/slog`, graceful shutdown)
+- [`backend/`](./backend) — **Go (Golang) Fiber v3 API server** (`google.golang.org/genai`, multi-key rotation, cooldown failover, Search Grounding, structured JSON schemas, `log/slog`, graceful shutdown)
 - [`frontend/`](./frontend) — **Next.js 15 / React 19 web UI** (Tailwind CSS v4, Lucide icons, `motion/react`, Web Speech API, proxying `/api/*` to the Go backend)
 
 ---
