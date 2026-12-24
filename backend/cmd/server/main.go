@@ -2,13 +2,13 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
-	"net/http"
 	"os"
 	"os/signal"
 	"strings"
 	"syscall"
+
+	"github.com/gofiber/fiber/v3"
 
 	"github.com/virul/gov-copilot/internal/config"
 	"github.com/virul/gov-copilot/internal/gemini"
@@ -32,42 +32,26 @@ func main() {
 	app := handler.NewApp(cfg, handlers, logger)
 
 	addr := ":" + cfg.Port
-	errCh := make(chan error, 1)
-
-	go func() {
-		logger.Info("starting gov-copilot fiber server",
-			slog.String("addr", addr),
-			slog.String("primaryModel", cfg.PrimaryModel),
-			slog.String("fallbackModel", cfg.FallbackModel),
-		)
-		if err := app.Listen(addr); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			errCh <- err
-		}
-		close(errCh)
-	}()
-
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	select {
-	case err := <-errCh:
-		if err != nil {
-			logger.Error("fiber server exited with error", slog.String("error", err.Error()))
-			os.Exit(1)
-		}
-	case <-sigCtx.Done():
-		logger.Info("shutdown signal received; draining active connections",
-			slog.Duration("timeout", cfg.ShutdownTimeout),
-		)
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
-		defer cancel()
+	logger.Info("starting gov-copilot fiber v3 server",
+		slog.String("addr", addr),
+		slog.String("primaryModel", cfg.PrimaryModel),
+		slog.String("fallbackModel", cfg.FallbackModel),
+	)
 
-		if err := app.ShutdownWithContext(shutdownCtx); err != nil {
-			logger.Error("graceful shutdown failed", slog.String("error", err.Error()))
-			os.Exit(1)
-		}
-		logger.Info("gov-copilot fiber server stopped cleanly")
+	err := app.Listen(addr, fiber.ListenConfig{
+		DisableStartupMessage: true,
+		GracefulContext:       sigCtx,
+		ShutdownTimeout:       cfg.ShutdownTimeout,
+	})
+	if err != nil {
+		logger.Error("fiber server exited with error", slog.String("error", err.Error()))
+		os.Exit(1)
 	}
+
+	logger.Info("gov-copilot fiber v3 server stopped cleanly")
 }
 
 func newLogger(levelStr string) *slog.Logger {

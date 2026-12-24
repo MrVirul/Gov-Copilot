@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 
 	"github.com/virul/gov-copilot/internal/config"
 	"github.com/virul/gov-copilot/internal/domain"
@@ -35,7 +35,7 @@ type HelperAsker interface {
 	Ask(ctx context.Context, req domain.AskHelperRequest) (domain.AskHelperResponse, error)
 }
 
-// Handlers holds all Fiber route handlers and their consumer-defined service dependencies.
+// Handlers holds all Fiber v3 route handlers and their consumer-defined service dependencies.
 type Handlers struct {
 	ood               OODValidator
 	form              FormAnalyzer
@@ -85,7 +85,7 @@ func NewHandlers(
 }
 
 // Health handles GET /health.
-func (h *Handlers) Health(c *fiber.Ctx) error {
+func (h *Handlers) Health(c fiber.Ctx) error {
 	return c.Status(http.StatusOK).JSON(fiber.Map{
 		"status":  "ok",
 		"service": "gov-copilot-api",
@@ -93,7 +93,7 @@ func (h *Handlers) Health(c *fiber.Ctx) error {
 }
 
 // ValidateOOD handles POST /api/validate-ood.
-func (h *Handlers) ValidateOOD(c *fiber.Ctx) error {
+func (h *Handlers) ValidateOOD(c fiber.Ctx) error {
 	var req domain.ValidateOodRequest
 	if err := json.Unmarshal(c.Body(), &req); err != nil {
 		return c.Status(http.StatusBadRequest).JSON(domain.ErrorResponse{
@@ -101,7 +101,7 @@ func (h *Handlers) ValidateOOD(c *fiber.Ctx) error {
 		})
 	}
 
-	ctx, cancel := context.WithTimeout(c.UserContext(), h.oodTimeout)
+	ctx, cancel := context.WithTimeout(c.Context(), h.oodTimeout)
 	defer cancel()
 
 	result, err := h.ood.Validate(ctx, req)
@@ -115,7 +115,7 @@ func (h *Handlers) ValidateOOD(c *fiber.Ctx) error {
 }
 
 // AnalyzeForm handles POST /api/analyze-form.
-func (h *Handlers) AnalyzeForm(c *fiber.Ctx) error {
+func (h *Handlers) AnalyzeForm(c fiber.Ctx) error {
 	var req domain.AnalyzeFormRequest
 	if err := json.Unmarshal(c.Body(), &req); err != nil {
 		return c.Status(http.StatusBadRequest).JSON(domain.ErrorResponse{
@@ -123,7 +123,7 @@ func (h *Handlers) AnalyzeForm(c *fiber.Ctx) error {
 		})
 	}
 
-	ctx, cancel := context.WithTimeout(c.UserContext(), h.requestTimeout)
+	ctx, cancel := context.WithTimeout(c.Context(), h.requestTimeout)
 	defer cancel()
 
 	result, err := h.form.Analyze(ctx, req)
@@ -137,7 +137,7 @@ func (h *Handlers) AnalyzeForm(c *fiber.Ctx) error {
 }
 
 // VerifyDocument handles POST /api/verify-document.
-func (h *Handlers) VerifyDocument(c *fiber.Ctx) error {
+func (h *Handlers) VerifyDocument(c fiber.Ctx) error {
 	var req domain.VerifyDocumentRequest
 	if err := json.Unmarshal(c.Body(), &req); err != nil {
 		return c.Status(http.StatusBadRequest).JSON(domain.ErrorResponse{
@@ -145,7 +145,7 @@ func (h *Handlers) VerifyDocument(c *fiber.Ctx) error {
 		})
 	}
 
-	ctx, cancel := context.WithTimeout(c.UserContext(), h.requestTimeout)
+	ctx, cancel := context.WithTimeout(c.Context(), h.requestTimeout)
 	defer cancel()
 
 	result, err := h.verify.Verify(ctx, req)
@@ -159,7 +159,7 @@ func (h *Handlers) VerifyDocument(c *fiber.Ctx) error {
 }
 
 // AskHelper handles POST /api/ask-helper.
-func (h *Handlers) AskHelper(c *fiber.Ctx) error {
+func (h *Handlers) AskHelper(c fiber.Ctx) error {
 	if rawLen := c.Get(fiber.HeaderContentLength); rawLen != "" {
 		if cl, err := strconv.Atoi(rawLen); err == nil && cl > h.maxAskHelperBytes {
 			return c.Status(http.StatusRequestEntityTooLarge).JSON(domain.ErrorResponse{
@@ -193,7 +193,7 @@ func (h *Handlers) AskHelper(c *fiber.Ctx) error {
 		})
 	}
 
-	ctx, cancel := context.WithTimeout(c.UserContext(), h.requestTimeout)
+	ctx, cancel := context.WithTimeout(c.Context(), h.requestTimeout)
 	defer cancel()
 
 	result, err := h.helper.Ask(ctx, req)

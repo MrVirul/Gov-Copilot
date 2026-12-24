@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/gofiber/fiber/v3"
+
 	"github.com/virul/gov-copilot/internal/config"
 	"github.com/virul/gov-copilot/internal/domain"
 	"github.com/virul/gov-copilot/internal/gemini"
@@ -49,7 +51,7 @@ func newTestApp(t *testing.T, fn func(context.Context, gemini.GenerateRequest) (
 	)
 	app := NewApp(cfg, h, logger)
 	return nil, func(req *http.Request) (*http.Response, error) {
-		return app.Test(req, -1)
+		return app.Test(req, fiber.TestConfig{Timeout: 0})
 	}
 }
 

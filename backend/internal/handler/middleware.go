@@ -6,18 +6,19 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/requestid"
 
 	"github.com/virul/gov-copilot/internal/domain"
 )
 
-// NewErrorHandler returns a Fiber error handler that always emits JSON matching the API contract.
+// NewErrorHandler returns a Fiber v3 error handler that always emits JSON matching the API contract.
 func NewErrorHandler(logger *slog.Logger) fiber.ErrorHandler {
 	if logger == nil {
 		logger = slog.Default()
 	}
 
-	return func(c *fiber.Ctx, err error) error {
+	return func(c fiber.Ctx, err error) error {
 		code := http.StatusInternalServerError
 		msg := "Internal server error."
 
@@ -43,13 +44,13 @@ func NewErrorHandler(logger *slog.Logger) fiber.ErrorHandler {
 	}
 }
 
-// RequestLogger returns a Fiber middleware that logs structured request metrics via log/slog.
+// RequestLogger returns a Fiber v3 middleware that logs structured request metrics via log/slog.
 func RequestLogger(logger *slog.Logger) fiber.Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
 
-	return func(c *fiber.Ctx) error {
+	return func(c fiber.Ctx) error {
 		start := time.Now()
 		err := c.Next()
 		latency := time.Since(start)
@@ -62,7 +63,6 @@ func RequestLogger(logger *slog.Logger) fiber.Handler {
 			}
 		}
 
-		reqID, _ := c.Locals("requestid").(string)
 		attrs := []any{
 			slog.String("method", c.Method()),
 			slog.String("path", c.Path()),
@@ -70,7 +70,7 @@ func RequestLogger(logger *slog.Logger) fiber.Handler {
 			slog.Duration("latency", latency),
 			slog.String("ip", c.IP()),
 		}
-		if reqID != "" {
+		if reqID := requestid.FromContext(c); reqID != "" {
 			attrs = append(attrs, slog.String("requestId", reqID))
 		}
 
