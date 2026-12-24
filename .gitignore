@@ -1,8 +1,3 @@
-node_modules/
-frontend/node_modules/
-.next/
-frontend/.next/
-frontend/tsconfig.tsbuildinfo
 backend/bin/
 coverage/
 .DS_Store
@@ -10,4 +5,3 @@ coverage/
 .env*
 !.env.example
 !backend/.env.example
-!frontend/.env.example

@@ -6,8 +6,7 @@
 
 ## Project Structure
 
-- [`backend/`](./backend) — **Go (Golang) Fiber v3 API server** (`google.golang.org/genai`, multi-key rotation, cooldown failover, Search Grounding, structured JSON schemas, `log/slog`, graceful shutdown)
-- [`frontend/`](./frontend) — **Next.js 15 / React 19 web UI** (Tailwind CSS v4, Lucide icons, `motion/react`, Web Speech API, proxying `/api/*` to the Go backend)
+- [`backend/`](./backend) — **Go (Golang) Fiber v3 full-stack server** serving both the embedded Go HTML template + vanilla JS/CSS web UI (`backend/internal/web/`) and the Gemini API endpoints (`google.golang.org/genai`, multi-key rotation, cooldown failover, Search Grounding, structured JSON schemas, `log/slog`, graceful shutdown)
 
 ---
 
@@ -30,8 +29,10 @@
 
 ---
 
-## Backend API Endpoints (`backend/`)
+## Routes & API Endpoints (`backend/`)
 
+- `GET /` — Server-rendered web UI (`?lang=en|si|ta`)
+- `GET /static/*` — Embedded CSS, vanilla JS, fonts, emblem, and slide assets
 - `GET /health` — Health check
 - `POST /api/validate-ood` — Fast Out-of-Distribution document relevance pre-check
 - `POST /api/analyze-form` — Multimodal form/PDF or preset breakdown
@@ -42,24 +43,16 @@
 
 ## Local Setup
 
-### 1. Run the Go Fiber Backend (`backend/`)
+### Run the Go Fiber Server (`backend/`)
 Configure `GEMINI_API_KEY` (and optional `PORT`, `LOG_LEVEL`, etc.) in `backend/.env`:
 ```bash
 cd backend
 go run ./cmd/server
 ```
-The API server starts on `http://localhost:8080` by default (configurable via `PORT`).
+The web UI and API server start on `http://localhost:8080` by default (configurable via `PORT`).
 
-Run backend tests:
+Run tests:
 ```bash
 cd backend
 go test -race ./...
 ```
-
-### 2. Run the Next.js Frontend (`frontend/`)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-The frontend runs on `http://localhost:3000` and automatically proxies `/api/*` requests to `GO_BACKEND_URL` (default `http://localhost:8080`).

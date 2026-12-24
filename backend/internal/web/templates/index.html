@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#015989">
+  <title>Gov-Copilot — Smart Gateway to Sri Lankan Government Forms</title>
+  <meta name="description" content="Decode Sri Lankan government forms, verify supporting documents before visiting a government office, and generate an office-ready checklist in English, Sinhala, or Tamil.">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="font-sans antialiased bg-canvas text-ink selection:bg-accent/20 selection:text-brand">
+<div id="top" class="min-h-screen flex flex-col bg-canvas">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-accent focus:text-white focus:font-semibold focus:shadow-elevated" data-copy="skipToContent">{{.T "skipToContent"}}</a>
+
+  {{template "header" .}}
+  {{template "progress" .}}
+  {{template "hero" .}}
+
+  <main id="main-content" tabindex="-1" class="focus:outline-none no-print flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-10 pb-28 md:pb-10">
+    <section id="step1-view" aria-labelledby="step1-heading" class="space-y-5">
+      <div class="bg-[#0178ba] text-white rounded-[3px] border border-[#015989]/25 overflow-hidden">
+        <div class="px-5 sm:px-8 py-6 sm:py-7 space-y-4">
+          <nav aria-label="Breadcrumb">
+            <ol class="flex items-center gap-1.5 text-xs text-[#e9ecef]">
+              <li data-local="breadcrumbHome">{{.Local.BreadcrumbHome}}</li>
+              <li aria-hidden="true">{{icon "chevron-right" "w-3.5 h-3.5 opacity-80"}}</li>
+              <li class="font-semibold text-white" data-local="breadcrumbCurrent">{{.Local.BreadcrumbCurrent}}</li>
+            </ol>
+          </nav>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div class="lg:col-span-7 space-y-2">
+              <h1 id="step1-heading" class="font-display font-bold text-white text-2xl sm:text-[32px] leading-[1.2]" data-copy="heroTitle">{{.T "heroTitle"}}</h1>
+              <p class="text-white/95 max-w-2xl text-[15px] sm:text-[17px] leading-snug" data-copy="heroSubtitle">{{.T "heroSubtitle"}}</p>
+            </div>
+            <div id="upload-pillars" class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
+              {{range $i, $p := .Local.Pillars}}
+              <div class="flex items-start gap-2.5 px-3 py-2 rounded-[3px] bg-[#015989]/60 border border-white/15">
+                {{icon (index $.PillarIcons $i) "w-4 h-4 text-[#7accfc] mt-0.5 shrink-0"}}
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white leading-snug">{{$p.Title}}</p>
+                  <p class="text-[11px] text-white/85 leading-snug mt-0.5">{{$p.Desc}}</p>
+                </div>
+              </div>
+              {{end}}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="analysis-progress" role="status" aria-live="polite" hidden class="bg-white border border-[#dcdcdc] rounded-[3px] shadow-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-5 space-y-5">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center justify-center w-10 h-10 rounded-[3px] bg-[#015989] text-white">{{icon "loader-2" "w-5 h-5 animate-spin"}}</span>
+            <div class="min-w-0">
+              <h2 id="analysis-progress-title" class="text-base font-bold text-[#015989]" data-local="progressTitle">{{.Local.ProgressTitle}}</h2>
+              <p id="analysis-progress-subtitle" class="text-xs text-ink-subtle truncate"></p>
+            </div>
+          </div>
+          <ul id="analysis-stages" class="space-y-3"></ul>
+          <p id="analysis-progress-sub" class="text-xs text-ink-subtle" data-local="progressSub">{{.Local.ProgressSub}}</p>
+        </div>
+        <div class="lg:col-span-7 space-y-4" aria-hidden="true">
+          <div class="shimmer h-5 w-2/3 rounded-[3px]"></div>
+          <div class="shimmer h-3 w-1/3 rounded-[3px]"></div>
+          <div class="space-y-2 pt-2">
+            <div class="shimmer h-3 w-full rounded-[3px]"></div>
+            <div class="shimmer h-3 w-11/12 rounded-[3px]"></div>
+            <div class="shimmer h-3 w-4/5 rounded-[3px]"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div class="rounded-[3px] border border-[#dcdcdc] p-4 space-y-2"><div class="shimmer h-3 w-1/2 rounded-[3px]"></div><div class="shimmer h-3 w-full rounded-[3px]"></div><div class="shimmer h-3 w-3/4 rounded-[3px]"></div></div>
+            <div class="rounded-[3px] border border-[#dcdcdc] p-4 space-y-2"><div class="shimmer h-3 w-1/2 rounded-[3px]"></div><div class="shimmer h-3 w-full rounded-[3px]"></div><div class="shimmer h-3 w-3/4 rounded-[3px]"></div></div>
+            <div class="rounded-[3px] border border-[#dcdcdc] p-4 space-y-2"><div class="shimmer h-3 w-1/2 rounded-[3px]"></div><div class="shimmer h-3 w-full rounded-[3px]"></div><div class="shimmer h-3 w-3/4 rounded-[3px]"></div></div>
+            <div class="rounded-[3px] border border-[#dcdcdc] p-4 space-y-2"><div class="shimmer h-3 w-1/2 rounded-[3px]"></div><div class="shimmer h-3 w-full rounded-[3px]"></div><div class="shimmer h-3 w-3/4 rounded-[3px]"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="step1-inputs" class="space-y-5">
+        <div class="bg-white border border-[#dcdcdc] rounded-[3px] overflow-hidden">
+          <div class="bg-[#efefef] border-b border-[#dcdcdc] px-5 sm:px-6 py-3.5">
+            <h2 class="font-display text-[17px] sm:text-[19px] font-bold uppercase tracking-wide text-[#015989]" data-local="sectionBannerTitle">{{.Local.SectionBannerTitle}}</h2>
+            <div class="mt-1.5 flex flex-wrap items-center gap-y-1 text-[12px] sm:text-[13px] font-bold text-[#015989]">
+              <a href="#scanner-panel" class="hover:underline underline-offset-4" data-linkbox="0">{{index .Local.LinkboxItems 0}}</a>
+              <span class="px-2.5 text-[#FF6B35] font-bold" aria-hidden="true">|</span>
+              <a href="#presets-grid" class="hover:underline underline-offset-4" data-linkbox="1">{{index .Local.LinkboxItems 1}}</a>
+              <span class="px-2.5 text-[#FF6B35] font-bold" aria-hidden="true">|</span>
+              <span class="text-[#464646] font-semibold" data-linkbox="2">{{index .Local.LinkboxItems 2}}</span>
+            </div>
+          </div>
+
+          <div id="scanner-panel" class="p-5 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-[#015989]" data-copy="uploadTitle">{{.T "uploadTitle"}}</h3>
+                <p class="text-sm text-[#464646] mt-0.5" data-copy="uploadHint">{{.T "uploadHint"}}</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-xs text-ink-subtle">
+                {{icon "shield-check" "w-4 h-4 text-status-verified shrink-0"}}
+                <span data-local="noLogin">{{.Local.NoLogin}}</span>
+              </span>
+            </div>
+
+            <input id="form-file-input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="hidden">
+
+            <div id="upload-empty">
+              <button id="upload-drop-btn" type="button" class="group w-full min-h-[190px] rounded-[3px] border-2 border-dashed border-[#cccccc] bg-[#fafafa] hover:border-[#015989] hover:bg-[#f2f8fc] flex flex-col items-center justify-center text-center p-6 gap-3.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]">
+                <span id="upload-drop-icon-wrap" class="flex items-center justify-center w-12 h-12 rounded-[3px] transition-colors bg-[#015989] text-white group-hover:bg-[#005180]">
+                  {{icon "upload" "w-5 h-5"}}
+                </span>
+                <div class="space-y-1">
+                  <p id="upload-drop-title" class="text-sm sm:text-[15px] font-bold text-[#015989]">{{.Local.DropCTA}}</p>
+                  <p id="upload-drop-sub" class="text-xs font-mono text-ink-subtle">{{.Local.DropSub}}</p>
+                </div>
+              </button>
+            </div>
+
+            <div id="upload-preview" hidden class="rounded-[3px] border border-[#cccccc] bg-[#fafafa] p-4 flex flex-col gap-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span id="upload-file-icon" class="w-9 h-9 rounded-[3px] bg-[#015989] text-white flex items-center justify-center shrink-0">{{icon "file-check-2" "w-4 h-4"}}</span>
+                  <div class="min-w-0">
+                    <p id="upload-file-name" class="text-sm font-bold text-black truncate"></p>
+                    <p id="upload-file-status" class="text-xs text-ink-subtle" data-copy="readyForBreakdown">{{.T "readyForBreakdown"}}</p>
+                  </div>
+                </div>
+                <button id="remove-form-btn" type="button" class="flex items-center justify-center w-9 h-9 text-[#595959] hover:text-black hover:bg-[#ededed] rounded-[3px] transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]" data-copy-aria="removeFormLabel" aria-label="{{.T "removeFormLabel"}}">
+                  {{icon "x" "w-4 h-4"}}
+                </button>
+              </div>
+              <div id="upload-preview-body"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <button id="choose-another-btn" type="button" hidden class="inline-flex items-center min-h-10 text-xs font-semibold text-[#015989] hover:underline underline-offset-4 disabled:opacity-50 cursor-pointer" data-local="chooseAnother">{{.Local.ChooseAnother}}</button>
+              <span id="upload-subtext" class="text-xs text-ink-subtle" data-copy="presetsSubheading">{{.T "presetsSubheading"}}</span>
+              <button id="analyze-uploaded-btn" type="button" disabled class="inline-flex items-center justify-center gap-2 min-h-11 px-5 text-sm font-semibold text-white bg-[#015989] hover:bg-[#005180] active:bg-[#033f61] disabled:opacity-40 disabled:cursor-not-allowed rounded-[3px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]">
+                <span id="analyze-btn-text">{{.T "analyzeButton"}}</span>
+                {{icon "arrow-up-right" "w-4 h-4"}}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="presets-grid" class="bg-white border border-[#dcdcdc] rounded-[3px] overflow-hidden">
+          <div class="bg-[#efefef] border-b border-[#dcdcdc] border-l-4 border-l-[#FF6B35] px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <h2 class="font-display text-[17px] sm:text-[19px] font-bold uppercase tracking-wide text-[#015989]" data-copy="presetsHeading">{{.T "presetsHeading"}}</h2>
+            <span class="text-xs font-bold uppercase tracking-wide text-[#FF6B35]" data-local="presetsSection">{{.Local.PresetsSection}}</span>
+          </div>
+          <div id="presets-grid-inner" class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#ededed]">
+            {{range .Presets}}
+            <div class="group flex flex-col justify-between transition-colors duration-150 bg-white hover:bg-[#005180]" data-preset-card="{{.ID}}">
+              <button type="button" disabled class="flex-1 w-full px-6 pt-7 pb-5 text-center flex flex-col items-center gap-3 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7accfc]" data-preset-button="{{.ID}}">
+                <span class="flex items-center justify-center w-14 h-14 text-[#015989]" aria-hidden="true">{{if eq .ID "passport-k35a"}}{{icon "book-open-check" "w-11 h-11"}}{{else if eq .ID "nic-renewal"}}{{icon "credit-card" "w-11 h-11"}}{{else}}{{icon "stamp" "w-11 h-11"}}{{end}}</span>
+                <span class="font-mono text-[11px] font-bold tracking-wide text-[#c94718]">{{.Code}}</span>
+                <h3 class="text-[13.5px] font-bold uppercase tracking-wide leading-snug text-black group-hover:text-[#7accfc]">{{.Title}}</h3>
+                <p class="text-[13.5px] leading-relaxed text-[#333333] group-hover:text-[#7accfc]">{{.ShortDescription}}</p>
+                <p class="text-[11px] font-medium text-[#595959] group-hover:text-white/80">{{.Department}}</p>
+              </button>
+              <div class="px-5 py-2.5 border-t border-[#ededed] bg-[#fafafa] text-center transition-colors group-hover:border-white/15 group-hover:bg-[#033f61]/40">
+                <a href="{{.OfficialResourceURL}}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold underline underline-offset-4 text-[#015989] group-hover:text-white hover:text-[#FF6B35]">
+                  {{icon "file-text" "w-3.5 h-3.5 text-[#FF6B35] shrink-0"}}
+                  <span>{{if eq .OfficialResourceType "form"}}{{$.T "officialFormDownload"}}{{else}}{{$.T "officialGuidanceDownload"}}{{end}}</span>
+                  {{icon "external-link" "w-3 h-3 opacity-75"}}
+                </a>
+              </div>
+            </div>
+            {{end}}
+          </div>
+        </div>
+
+        <div class="bg-white border border-[#dcdcdc] rounded-[3px] overflow-hidden">
+          <div class="bg-[#efefef] border-b border-[#dcdcdc] px-5 sm:px-6 py-3">
+            <h2 class="font-display text-[15px] sm:text-[17px] font-bold uppercase tracking-wide text-[#015989]" data-local="importantLinksHeading">{{.Local.ImportantLinksTitle}}</h2>
+          </div>
+          <div id="important-links-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#ededed]">
+            {{range .ImportantLinks}}
+            <a href="{{.Href}}" target="_blank" rel="noopener noreferrer" class="p-4 sm:p-5 text-center flex flex-col items-center justify-start gap-1.5 hover:bg-[#f2f8fc] transition-colors">
+              <span class="font-display text-[15px] font-bold text-[#015989] hover:underline">{{.Title}}</span>
+              <span class="text-xs text-[#464646] leading-relaxed">{{.Desc}}</span>
+            </a>
+            {{end}}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="result-view" hidden class="space-y-10">
+      <div id="step2-container" class="scroll-mt-24"></div>
+      <div id="step3-container" class="scroll-mt-24"></div>
+      <div class="bg-[#0178ba] text-white rounded-[3px] p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#015989]">
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-bold tracking-tight" data-copy="helperCtaTitle">{{.T "helperCtaTitle"}}</h3>
+          <p class="text-xs sm:text-sm text-white/90" data-copy="helperCtaSub">{{.T "helperCtaSub"}}</p>
+        </div>
+        <button id="helper-cta-btn" type="button" class="inline-flex items-center justify-center gap-2 min-h-10 px-5 text-sm font-semibold text-[#015989] bg-white hover:bg-[#e6f3fa] rounded-[3px] transition whitespace-nowrap shrink-0 cursor-pointer">
+          {{icon "message-square-text" "w-4 h-4 shrink-0"}}
+          <span data-copy="askHelper">{{.T "askHelper"}}</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  {{template "footer" .}}
+
+  {{template "helper-drawer" .}}
+  {{template "ood-modal" .}}
+  <div id="checklist-modal-root" class="hidden"></div>
+  {{template "mobile-action-bar" .}}
+
+  <div id="toast-stack" aria-live="polite" class="no-print fixed bottom-24 md:bottom-4 right-4 z-[60] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+</div>
+<script id="app-bootstrap" type="application/json">{{.Bootstrap}}</script>
+<script src="/static/qrcodegen.js" defer></script>
+<script src="/static/app.js" defer></script>
+</body>
+</html>
+
+{{define "header"}}
+<header class="no-print sticky top-0 z-30 bg-[#ededed] border-b border-[#dcdcdc]">
+  <div aria-hidden="true" class="h-[3px] w-full bg-[#FF6B35]"></div>
+  <div class="bg-[#464646] text-white">
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 min-h-[44px]">
+      <ul class="hidden md:flex items-center text-[13px]">
+        <li><a href="https://www.gov.lk/sri-lanka/country-overview" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-3.5 text-white hover:bg-[#111111] transition-colors" data-local="topAbout">{{.Local.TopAbout}}</a></li>
+        <li><a href="https://www.gov.lk/government/eservices" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-3.5 text-white hover:bg-[#111111] transition-colors" data-local="topServices">{{.Local.TopServices}}</a></li>
+        <li><a href="https://www.gic.gov.lk/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-3.5 text-white hover:bg-[#111111] transition-colors" data-local="topGic">{{.Local.TopGIC}}</a></li>
+        <li><a href="https://www.gov.lk/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-3.5 text-white hover:bg-[#111111] transition-colors" data-local="topPortal">{{.Local.TopPortal}}</a></li>
+      </ul>
+      <div class="flex items-center justify-between md:justify-end gap-2.5 w-full md:w-auto">
+        <span class="md:hidden text-xs font-semibold text-[#e5e5e5] tracking-wide">GOV.LK · Copilot</span>
+        <div class="flex items-center gap-2">
+          <nav aria-label="{{.T "languageNavLabel"}}" data-copy-aria="languageNavLabel" class="flex items-center">
+            <ul class="flex items-center">
+              {{range $i, $opt := .LangOptions}}
+              <li class="{{if lt $i 2}}border-r border-[#aaaaaa]{{end}}">
+                <button type="button" data-lang="{{$opt.Code}}" aria-pressed="{{eq $opt.Code $.Lang}}" class="lang-btn min-h-9 px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] leading-none whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]">{{$opt.Label}}</button>
+              </li>
+              {{end}}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bg-[#ededed]">
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 min-w-0 rounded-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]">
+        <img src="/static/sri-lanka-emblem.svg" alt="Government of Sri Lanka Emblem" width="36" height="51" class="h-11 sm:h-12 w-auto object-contain shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-baseline gap-1.5">
+            <span class="font-display text-lg sm:text-[21px] font-bold tracking-tight text-[#015989] leading-none">GOV-COPILOT</span>
+            <span class="hidden sm:inline text-xs font-mono font-semibold text-[#464646]">.lk</span>
+          </div>
+          <p class="text-xs sm:text-[13px] font-medium text-black leading-snug mt-0.5 truncate" data-local="headerTagline">{{.Local.HeaderTagline}}</p>
+        </div>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="relative group">
+          <button id="wipe-session-btn" type="button" title="{{.T "wipeSessionTooltip"}}" data-copy-title="wipeSessionTooltip" aria-label="{{.T "wipeSessionData"}}" data-copy-aria="wipeSessionData" aria-describedby="wipe-session-tooltip" class="inline-flex items-center justify-center gap-1.5 min-h-10 px-3 text-xs font-semibold text-[#464646] bg-white border border-[#cccccc] hover:bg-[#464646] hover:text-white hover:border-[#464646] rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba]">
+            {{icon "trash-2" "w-4 h-4 shrink-0"}}
+            <span class="hidden lg:inline" data-copy="wipeSessionData">{{.T "wipeSessionData"}}</span>
+          </button>
+          <span id="wipe-session-tooltip" role="tooltip" data-copy="wipeSessionTooltip" class="pointer-events-none absolute right-0 top-full z-50 mt-2 hidden w-64 sm:w-72 rounded-[3px] border border-[#033f61] bg-[#015989] p-3 text-left text-xs font-normal leading-relaxed text-white shadow-elevated group-hover:block group-focus-within:block">{{.T "wipeSessionTooltip"}}</span>
+        </div>
+        <button id="open-helper-btn" type="button" class="inline-flex items-center gap-2 min-h-10 px-4 text-xs sm:text-[13px] font-semibold text-white bg-[#FF6B35] hover:bg-[#e55824] active:bg-[#cc4a1b] rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0178ba] focus-visible:ring-offset-2">
+          {{icon "message-square-text" "w-4 h-4 shrink-0"}}
+          <span class="hidden sm:inline" data-copy="askHelper">{{.T "askHelper"}}</span>
+          <span class="sm:hidden" data-copy="helperShort">{{.T "helperShort"}}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+{{end}}
+
+{{define "progress"}}
+<div id="progress-rail" class="no-print bg-white border-b border-[#dcdcdc]">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+    <ol id="progress-steps" aria-label="{{.T "progressLabel"}}" data-copy-aria="progressLabel" class="flex items-center gap-4 sm:gap-8 overflow-x-auto scrollbar-none">
+      <li class="shrink-0"><button type="button" id="progress-step-1" data-step="1" class="relative inline-flex items-center gap-2 min-h-11 py-3 text-xs sm:text-[13px] whitespace-nowrap transition-colors border-b-[3px] -mb-px cursor-pointer border-[#FF6B35] text-[#015989] font-bold"><span class="font-mono text-[11px] font-bold tabular-nums text-[#FF6B35]">01</span><span data-step-label="1">{{.T "step1Label"}}</span></button></li>
+      <li class="shrink-0"><button type="button" id="progress-step-2" data-step="2" disabled class="relative inline-flex items-center gap-2 min-h-11 py-3 text-xs sm:text-[13px] whitespace-nowrap transition-colors border-b-[3px] -mb-px cursor-not-allowed border-transparent text-[#8c8c8c]"><span class="font-mono text-[11px] font-bold tabular-nums">02</span><span data-step-label="2">{{.T "step2Label"}}</span></button></li>
+      <li class="shrink-0"><button type="button" id="progress-step-3" data-step="3" disabled class="relative inline-flex items-center gap-2 min-h-11 py-3 text-xs sm:text-[13px] whitespace-nowrap transition-colors border-b-[3px] -mb-px cursor-not-allowed border-transparent text-[#8c8c8c]"><span class="font-mono text-[11px] font-bold tabular-nums">03</span><span data-step-label="3">{{.T "step3Label"}}</span></button></li>
+    </ol>
+    <span id="progress-score" hidden class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-xs font-mono font-bold tabular-nums border"></span>
+  </div>
+</div>
+{{end}}
+
+{{define "hero"}}
+<section id="hero-slider" aria-roledescription="carousel" aria-label="Sri Lanka Government Highlights" class="no-print max-w-[1200px] w-full mx-auto px-4 sm:px-6 pt-5">
+  <div class="relative w-full h-[200px] sm:h-[250px] md:h-[300px] rounded-[3px] overflow-hidden border border-[#cccccc] bg-[#033f61] shadow-card">
+    <div id="hero-slide" class="absolute inset-0">
+      <img id="hero-image" src="{{(index .Slides 0).Src}}" alt="{{(index .Slides 0).Title}}" class="w-full h-full object-cover object-center">
+      <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#033f61]/90 via-[#033f61]/35 to-black/15"></div>
+    </div>
+    <div class="absolute top-3 left-3 z-10">
+      <span id="hero-tag" class="hidden sm:inline-block px-2.5 py-1 rounded-[3px] bg-[#015989]/90 text-white text-[11px] font-semibold uppercase tracking-wider border-l-2 border-l-[#FF6B35]">{{(index .Slides 0).Tag}}</span>
+    </div>
+    <div class="absolute inset-x-0 bottom-0 z-10 px-4 sm:px-6 pb-3.5 pt-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div class="min-w-0 max-w-2xl">
+        <h2 id="hero-title" class="font-display text-sm sm:text-lg md:text-xl font-bold text-white leading-snug drop-shadow-sm">{{(index .Slides 0).Title}}</h2>
+        <p id="hero-subtitle" class="hidden sm:block text-xs sm:text-[13px] text-[#e9ecef] mt-0.5 line-clamp-1">{{(index .Slides 0).Subtitle}}</p>
+      </div>
+      <div id="hero-tabs" role="tablist" aria-label="Slide selector" class="flex items-center gap-1.5 shrink-0">
+        {{range $i, $s := .Slides}}
+        <button type="button" role="tab" data-slide-index="{{$i}}" aria-selected="{{eq $i 0}}" aria-label="Slide {{$i | inc}}: {{$s.Title}}" class="hero-tab h-2 rounded-[2px] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white {{if eq $i 0}}w-7 bg-[#FF6B35]{{else}}w-2.5 bg-white/60 hover:bg-white{{end}}"></button>
+        {{end}}
+      </div>
+    </div>
+  </div>
+</section>
+{{end}}
+
+{{define "footer"}}
+<footer class="no-print mt-auto border-t-[3px] border-[#FF6B35]">
+  <div class="bg-[#015989] text-white">
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="space-y-2.5">
+        <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white">SRI LANKA</h3>
+        <ul class="space-y-2 text-sm text-white/90">
+          <li><a href="https://www.gov.lk/sri-lanka/country-overview" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Country Overview</a></li>
+          <li><a href="https://www.gov.lk/sri-lanka/government" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Government</a></li>
+          <li><a href="https://www.gov.lk/sri-lanka/constitution" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Constitution</a></li>
+          <li><a href="https://www.gov.lk/sri-lanka/maps-of-sri-lanka" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Maps of Sri Lanka</a></li>
+        </ul>
+      </div>
+      <div class="space-y-2.5">
+        <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white">GOV WEB DIRECTORY</h3>
+        <ul class="space-y-2 text-sm text-white/90">
+          <li><a href="https://www.gov.lk/webdirectory/ministry" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Ministry Websites</a></li>
+          <li><a href="https://www.gov.lk/webdirectory/departments" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Departments Websites</a></li>
+          <li><a href="https://www.gov.lk/webdirectory/provincialcouncils" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Provincial Councils</a></li>
+          <li><a href="https://www.gov.lk/webdirectory/localauthority" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Local Authorities</a></li>
+        </ul>
+      </div>
+      <div class="space-y-2.5">
+        <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white">IMPORTANT LINKS</h3>
+        <ul class="space-y-2 text-sm text-white/90">
+          <li><a href="https://www.presidentsoffice.gov.lk/" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Presidential Secretariat</a></li>
+          <li><a href="https://www.pmoffice.gov.lk/" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Prime Minister&apos;s Office</a></li>
+          <li><a href="https://www.parliament.lk/" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">Parliament</a></li>
+          <li><a href="https://www.gic.gov.lk/" target="_blank" rel="noopener noreferrer" class="hover:text-[#7accfc] hover:underline">GIC - 1919</a></li>
+        </ul>
+      </div>
+      <div class="space-y-2.5">
+        <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white">GOV-COPILOT</h3>
+        <p class="text-xs leading-relaxed text-white/90" data-copy="footerNote">{{.T "footerNote"}}</p>
+        <p class="inline-block font-mono text-[11px] px-2.5 py-1 rounded-[3px] bg-[#033f61] text-[#7accfc] border border-white/15" data-copy="footerStorage">{{.T "footerStorage"}}</p>
+      </div>
+    </div>
+  </div>
+  <div class="bg-[#033f61] text-white">
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-white/90">
+      <span>Gov-Copilot · Sri Lankan Government Form Assistant</span>
+      <a href="#top" class="text-[#7accfc] hover:text-white font-semibold hover:underline">Back To Top ↑</a>
+    </div>
+  </div>
+</footer>
+{{end}}
+
+{{define "helper-drawer"}}
+<div id="helper-drawer" class="no-print fixed inset-0 z-40 flex justify-end" hidden>
+  <div id="helper-backdrop" class="fixed inset-0 bg-brand/40 backdrop-blur-sm" aria-hidden="true"></div>
+  <aside id="helper-panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="helper-drawer-title" class="relative z-10 w-full max-w-md bg-canvas h-full border-l border-border-subtle shadow-elevated flex flex-col translate-x-full transition-transform duration-300">
+    <div class="px-5 py-4 bg-[#015989] text-white flex items-start justify-between gap-3 border-b border-[#033f61]">
+      <div class="flex items-start gap-3 min-w-0">
+        <span class="flex items-center justify-center w-10 h-10 rounded-[3px] bg-[#0178ba] border border-white/20 shrink-0">{{icon "message-square-text" "w-5 h-5 text-white"}}</span>
+        <div class="min-w-0">
+          <h2 id="helper-drawer-title" class="text-base font-bold truncate font-display" data-copy="helperTitle">{{.T "helperTitle"}}</h2>
+          <p class="text-xs text-[#e9ecef] leading-snug" data-copy="helperSubtitle">{{.T "helperSubtitle"}}</p>
+        </div>
+      </div>
+      <button id="helper-close-btn" type="button" data-copy-aria="closeLabel" aria-label="{{.T "closeLabel"}}" class="flex items-center justify-center w-10 h-10 text-white/90 hover:text-white hover:bg-[#005180] rounded-[3px] cursor-pointer">
+        {{icon "x" "w-5 h-5"}}
+      </button>
+    </div>
+    <div class="px-5 py-2.5 bg-surface border-b border-border-subtle text-xs text-ink-muted flex items-center gap-2 min-w-0">
+      <span class="shrink-0 px-2 py-0.5 rounded-full bg-accent-soft text-accent-strong font-semibold" data-copy="helperContext">{{.T "helperContext"}}</span>
+      <span id="helper-context-title" class="truncate">{{.T "helperGeneralContext"}}</span>
+    </div>
+    <div id="helper-body" class="flex-1 overflow-y-auto scrollbar-thin p-5 space-y-5" aria-live="polite"></div>
+    <form id="helper-form" class="p-4 border-t border-border-subtle bg-surface space-y-2.5">
+      <input id="helper-completed-input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="hidden">
+      <div id="helper-completed-strip" hidden class="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-sunken px-3 py-2">
+        {{icon "file-text" "h-4 w-4 shrink-0 text-brand"}}
+        <div class="min-w-0 flex-1">
+          <p id="helper-completed-name" class="truncate text-xs font-medium text-ink"></p>
+          <p id="helper-completed-status" class="text-[11px] text-ink-subtle" data-copy="helperReviewReady">{{.T "helperReviewReady"}}</p>
+        </div>
+        <button id="helper-remove-form-btn" type="button" data-copy-aria="helperRemoveForm" aria-label="{{.T "helperRemoveForm"}}" class="flex items-center justify-center w-8 h-8 rounded-full text-ink-subtle hover:bg-slate-200/70 hover:text-ink disabled:opacity-50 cursor-pointer">{{icon "x" "h-4 w-4"}}</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="helper-attach-btn" type="button" data-copy-aria="helperAttachForm" data-copy-title="helperAttachForm" aria-label="{{.T "helperAttachForm"}}" title="{{.T "helperAttachForm"}}" class="flex items-center justify-center w-11 h-11 rounded-full bg-surface-sunken text-brand ring-1 ring-border-strong hover:bg-slate-200/70 disabled:opacity-50 shrink-0 transition cursor-pointer">{{icon "paperclip" "h-4 w-4"}}</button>
+        <div id="helper-voice-wrap" class="relative shrink-0">
+          <button id="helper-voice-btn" type="button" aria-label="{{.T "voiceStart"}}" aria-pressed="false" title="{{.T "voiceStart"}}" class="relative flex items-center justify-center w-11 h-11 rounded-full transition cursor-pointer bg-surface-sunken text-brand ring-1 ring-border-strong hover:bg-slate-200/70">{{icon "mic" "w-4 h-4"}}</button>
+        </div>
+        <input id="helper-input" type="text" aria-label="{{.T "helperPlaceholder"}}" data-copy-aria="helperPlaceholder" placeholder="{{.T "helperPlaceholder"}}" data-copy-placeholder="helperPlaceholder" class="flex-1 min-w-0 min-h-10 px-3.5 text-sm bg-white border border-[#cccccc] rounded-[3px] text-ink placeholder:text-[#68a3cf] placeholder:italic focus:outline-none focus:ring-2 focus:ring-[#0178ba]/40 focus:border-[#0178ba]">
+        <button id="helper-send-btn" type="submit" disabled data-copy-aria="sendLabel" aria-label="{{.T "sendLabel"}}" class="flex items-center justify-center w-10 h-10 rounded-[3px] bg-[#FF6B35] hover:bg-[#e55824] text-white disabled:opacity-40 disabled:cursor-not-allowed transition shrink-0 cursor-pointer">{{icon "send" "w-4 h-4"}}</button>
+      </div>
+      <p class="text-[11px] leading-relaxed text-ink-subtle" data-copy="helperUploadDisclosure">{{.T "helperUploadDisclosure"}}</p>
+      <p id="helper-listening-note" hidden class="text-xs text-status-wrong font-medium pl-1" data-copy="helperMicActive">{{.T "helperMicActive"}}</p>
+    </form>
+  </aside>
+</div>
+{{end}}
+
+{{define "ood-modal"}}
+<div id="ood-modal" role="dialog" aria-modal="true" aria-labelledby="ood-warning-title" aria-describedby="ood-warning-message" class="no-print fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" hidden>
+  <div id="ood-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]" aria-hidden="true"></div>
+  <div class="relative z-10 w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden">
+    <div class="px-5 py-4 bg-[#015989] text-white flex items-center justify-between gap-3 border-b border-[#033f61]">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-[3px] bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0">{{icon "alert-triangle" "w-4 h-4 text-amber-300"}}</div>
+        <span class="text-xs font-bold uppercase tracking-wider text-white truncate">Document Relevance Check</span>
+      </div>
+      <button id="ood-close-btn" type="button" aria-label="Close warning dialog" class="p-1.5 text-white/80 hover:text-white hover:bg-[#005180] rounded-[3px] transition-colors cursor-pointer">{{icon "x" "w-4 h-4"}}</button>
+    </div>
+    <div class="p-6 space-y-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0 mt-0.5">{{icon "alert-triangle" "w-5 h-5 text-[#D97706]"}}</div>
+        <div class="space-y-1.5 min-w-0">
+          <h2 id="ood-warning-title" class="text-lg font-bold text-[#015989] leading-snug"></h2>
+          <p id="ood-warning-message" class="text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+          {{icon "file-warning" "w-3.5 h-3.5 text-[#D97706] shrink-0"}}
+          <span id="ood-detected"></span>
+        </span>
+        <span id="ood-file-name" class="text-xs text-slate-500 truncate max-w-[200px]"></span>
+      </div>
+      <div class="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+        <button id="ood-upload-gov-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#015989] hover:bg-[#005180] active:bg-[#033f61] rounded-[3px] transition-colors cursor-pointer">
+          {{icon "upload" "w-4 h-4 shrink-0"}}
+          <span>Upload a Government Document</span>
+        </button>
+        <button id="ood-analyze-anyway-btn" type="button" class="w-full inline-flex items-center justify-center px-4 py-2 text-xs font-medium text-[#464646] hover:text-[#015989] hover:bg-[#efefef] rounded-[3px] transition-colors cursor-pointer">Analyze Anyway</button>
+      </div>
+    </div>
+  </div>
+</div>
+{{end}}
+
+{{define "mobile-action-bar"}}
+<div id="mobile-action-bar" class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-border-subtle shadow-elevated" style="padding-bottom: env(safe-area-inset-bottom)" hidden>
+  <div class="flex items-stretch gap-2 px-3 py-2">
+    <button id="mobile-score-btn" type="button" class="flex flex-col items-center justify-center min-w-16 min-h-12 px-2 rounded-[3px] bg-[#efefef] border border-[#dcdcdc] cursor-pointer">
+      <span id="mobile-score" class="text-base font-bold leading-none tabular-nums text-ink-muted"></span>
+      <span class="text-[10px] text-ink-subtle mt-1" data-copy="readyShort">{{.T "readyShort"}}</span>
+    </button>
+    <button id="mobile-checklist-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-3 text-sm font-semibold text-white bg-[#015989] hover:bg-[#005180] rounded-[3px] transition cursor-pointer">
+      {{icon "printer" "w-4 h-4 shrink-0"}}
+      <span class="truncate" data-copy="printChecklistBtn">{{.T "printChecklistBtn"}}</span>
+    </button>
+    <button id="mobile-helper-btn" type="button" data-copy-aria="askHelper" aria-label="{{.T "askHelper"}}" class="inline-flex items-center justify-center min-w-12 min-h-12 text-white bg-[#FF6B35] hover:bg-[#e55824] rounded-[3px] transition cursor-pointer">{{icon "message-square-text" "w-5 h-5"}}</button>
+  </div>
+</div>
+{{end}}

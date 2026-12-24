@@ -11,6 +11,7 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/requestid"
 
 	"github.com/virul/gov-copilot/internal/config"
+	"github.com/virul/gov-copilot/internal/web"
 )
 
 // NewApp constructs and wires the Fiber v3 HTTP application with middleware and routes.
@@ -45,6 +46,8 @@ func NewApp(cfg config.Config, h *Handlers, logger *slog.Logger) *fiber.App {
 	}))
 
 	app.Get("/health", h.Health)
+	app.Get("/", web.Index)
+	app.Get("/static/*", web.Static)
 
 	api := app.Group("/api")
 	api.Post("/validate-ood", h.ValidateOOD)
